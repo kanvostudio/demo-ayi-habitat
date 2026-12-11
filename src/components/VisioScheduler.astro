@@ -47,7 +47,7 @@ const i18n = fr
       icsTitle: 'Ayi Habitat video tour (demo)',
     };
 ---
-<div class="visio" data-visio data-lang={lang} data-wa={site.contact.whatsapp} data-i18n={JSON.stringify(i18n)}>
+<div class="visio" data-visio data-lang={lang} data-wa={site.contact.whatsapp} data-i18n={JSON.stringify(i18n)} data-demo={site.demo.enabled ? '' : undefined}>
   <div class="visio__nojs">
     <p>{fr ? 'Indiquez-nous votre ville et vos disponibilités sur WhatsApp : nous vous proposons un créneau.' : 'Send us your city and availability on WhatsApp: we will suggest a time.'}</p>
     <a class="btn" href={whatsappLink(lang, i18n.msg)} target="_blank" rel="noopener">{fr ? 'Demander un créneau sur WhatsApp' : 'Ask for a slot on WhatsApp'}</a>
@@ -86,6 +86,7 @@ const i18n = fr
         <a class="btn" href={whatsappLink(lang, i18n.msg)} data-confirm target="_blank" rel="noopener">{i18n.confirm}</a>
         <button class="btn btn--secondary btn--noarrow" type="button" data-ics><Icon name="calendar" /> {i18n.ics}</button>
       </div>
+      {site.demo.enabled && <p class="visio__demo">{fr ? 'Démo : ce lien ouvre WhatsApp vers Kanvo Studio, le concepteur du site, et non vers un promoteur.' : 'Demo: this link opens WhatsApp with Kanvo Studio, the site’s designer, not a developer.'}</p>}
     </div>
   </form>
 </div>
@@ -184,7 +185,8 @@ const i18n = fr
       const propOpt = propSel.selectedOptions[0];
       const propPart = propSel.value ? ` ${t.msgOf} « ${propOpt.dataset.name} »` : '';
       const msg = `${t.msg}${propPart} ${t.msgOn} ${localFull} (${tzLabel}), ${t.msgSo} ${cotTime} ${t.msgCot}. ${t.msgName} `;
-      confirm.href = `https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(msg)}`;
+      // Démo : le numéro est celui de Kanvo Studio, on garde le message « démo » rendu côté serveur.
+      if (root.dataset.demo === undefined) confirm.href = `https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(msg)}`;
       summary.hidden = false;
     }
 
@@ -231,4 +233,5 @@ const i18n = fr
   .visio__summary[hidden] { display: none; }
   .visio__summary p { font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.35; color: var(--color-primary); }
   .visio select { appearance: auto; }
+  .visio__demo { font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-text-muted); }
 </style>

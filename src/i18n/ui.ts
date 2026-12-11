@@ -77,6 +77,10 @@ export const ui = {
     'footer.rights': 'Tous droits réservés.',
     'footer.credit': 'Site de démonstration réalisé par',
     'footer.fictional': 'Entreprise, biens et témoignages fictifs.',
+    'demo.banner': 'Site de démonstration : Ayi Habitat est une entreprise fictive. Aucun bien n’est à vendre. Conçu par Kanvo Studio.',
+    'demo.cta': 'Vous voulez le même ? WhatsApp',
+    'demo.property': 'Démo : bien, prix et échéancier fictifs. Aucun bien n’est à vendre, ne versez rien.',
+    'demo.whatsapp': 'Démo : ce lien ouvre WhatsApp vers Kanvo Studio, le concepteur du site, et non vers un promoteur.',
     'concept.banner': 'Concept non officiel réalisé par Kanvo Studio à titre de démonstration. Ce site n’est pas le site officiel de',
   },
   en: {
@@ -120,6 +124,10 @@ export const ui = {
     'footer.rights': 'All rights reserved.',
     'footer.credit': 'Demo website by',
     'footer.fictional': 'Fictional company, properties and testimonials.',
+    'demo.banner': 'Demo website: Ayi Habitat is a fictional company. No property is for sale. Designed by Kanvo Studio.',
+    'demo.cta': 'Want the same? WhatsApp',
+    'demo.property': 'Demo: fictional property, price and payment plan. Nothing is for sale, do not pay anything.',
+    'demo.whatsapp': 'Demo: this link opens WhatsApp with Kanvo Studio, the site’s designer, not a developer.',
     'concept.banner': 'Unofficial concept made by Kanvo Studio for demonstration purposes. This is not the official website of',
   },
 } as const;
@@ -139,6 +147,8 @@ export const ogLocale: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US' };
 
 /** Lien WhatsApp avec message prérempli (encodé). */
 export function whatsappLink(lang: Locale, message?: string): string {
-  const text = message ?? site.contact.whatsappMessage[lang];
+  // En mode démo, le numéro est celui de Kanvo Studio : on n'envoie jamais
+  // de message rédigé au nom d'un client d'Ayi Habitat (entreprise fictive).
+  const text = site.demo.enabled ? site.contact.whatsappMessage[lang] : (message ?? site.contact.whatsappMessage[lang]);
   return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }

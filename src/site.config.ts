@@ -34,17 +34,21 @@ export const site = {
   defaultLocale: 'fr' as Locale,
 
   contact: {
-    /** Numéros fictifs (format béninois à 10 chiffres). */
-    phone: '+2290100000000',
-    phoneDisplay: '+229 01 00 00 00 00',
-    whatsapp: '2290100000000',
+    /**
+     * Site publié comme démo : téléphone, WhatsApp et e-mail sont les VRAIS
+     * contacts de Kanvo Studio (concepteur), pas ceux d'un promoteur.
+     */
+    phone: '+2290157398522',
+    phoneDisplay: '+229 01 57 39 85 22',
+    whatsapp: '2290157398522',
     whatsappMessage: {
-      fr: "Bonjour Ayi Habitat, je vis à l'étranger et je souhaite des informations sur vos biens au Bénin.",
-      en: "Hello Ayi Habitat, I live abroad and would like information about your properties in Benin.",
+      fr: "Bonjour Kanvo Studio, j'ai vu votre démo Ayi Habitat (immobilier) et je voudrais un site comme celui-ci.",
+      en: "Hello Kanvo Studio, I saw your Ayi Habitat demo (real estate) and I would like a website like this one.",
     },
-    email: 'contact@ayihabitat.example',
+    email: 'contact.kanvostudio@gmail.com',
+    /** Adresse fictive et générique : quartier et ville seulement. */
     address: {
-      street: 'Rue 000 (adresse fictive)',
+      street: '',
       district: 'Haie Vive',
       city: 'Cotonou',
       region: 'Littoral',
@@ -94,8 +98,19 @@ export const site = {
     realName: '',
   },
 
+  /**
+   * Démo publiée en ligne : bandeau « site de démonstration » en haut de
+   * chaque page, rappel sur les fiches, noindex partout et robots.txt
+   * en Disallow. Tous les liens WhatsApp ouvrent une conversation avec
+   * Kanvo Studio (message ci-dessus), jamais au nom d'Ayi Habitat.
+   */
+  demo: {
+    enabled: true,
+  },
+
   /** Crédit en pied de page. */
-  credit: { name: 'Kanvo Studio', url: 'https://kanvostudio.com' },
+  /** Domaine pas encore réservé : le crédit renvoie vers le WhatsApp de Kanvo Studio. */
+  credit: { name: 'Kanvo Studio', url: 'https://wa.me/2290157398522' },
 } as const;
 
 export type Site = typeof site;

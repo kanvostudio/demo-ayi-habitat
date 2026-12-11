@@ -94,6 +94,7 @@ const listingSchema = {
         ) : (
           <a class="btn" href={`${routes.contact[lang]}?bien=${p.slug}#visio`}>{t('cta.visio')}</a>
         )}
+        {site.demo.enabled && <p class="demo-note"><span aria-hidden="true">+</span> {t('demo.property')}</p>}
         <WhatsAppButton lang={lang} label message={fr ? `Bonjour Ayi Habitat, je souhaite une visite vidéo du bien « ${name} » (${p.district}, ${p.city}).` : `Hello Ayi Habitat, I would like a video tour of “${name}” (${p.district}, ${p.city}).`} />
       </div>
     </header>
@@ -134,6 +135,7 @@ const listingSchema = {
             ? 'Exemple d’échéancier. Chaque versement se fait sur le compte bancaire de la société (virement international accepté) et donne lieu à un reçu.'
             : 'Sample schedule. Each payment goes to the company’s bank account (international transfers accepted) and comes with a receipt.'}</p>
           <PaymentPlan property={p} lang={lang} />
+          {site.demo.enabled && <p class="demo-note"><span aria-hidden="true">+</span> {t('demo.property')}</p>}
         </section>
       </div>
 
@@ -158,6 +160,8 @@ const listingSchema = {
 
 <style>
   .prop-photonote { padding-top: 0.75rem; }
+  .demo-note { display: flex; gap: 0.5rem; max-width: 46ch; padding: 0.6rem 0.8rem; border-left: 2px solid var(--color-accent-text); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; line-height: 1.5; }
+  .demo-note span { color: var(--color-accent-text); }
   .prop-page { padding-bottom: var(--space-section); }
   .crumbs { margin-bottom: 1.5rem; }
   .crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); text-decoration: none; font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: 0.06em; text-transform: uppercase; }

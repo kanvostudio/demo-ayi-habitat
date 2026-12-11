@@ -101,7 +101,7 @@ const c = site.contact;
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: var(--color-bg); color: var(--color-primary); border-bottom: 1px solid var(--color-border); }
-  .site-header--overlay { position: fixed; inset: 0 0 auto; border-bottom: 0; background: linear-gradient(to bottom, rgb(21 16 13 / 0.72), rgb(21 16 13 / 0)) no-repeat; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+  .site-header--overlay { position: sticky; top: 0; margin-bottom: calc(-1 * var(--header-h)); border-bottom: 0; background: linear-gradient(to bottom, rgb(21 16 13 / 0.72), rgb(21 16 13 / 0)) no-repeat; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
   .site-header--overlay.is-solid { background: var(--color-bg); box-shadow: 0 1px 0 var(--color-border); }
   .site-header__inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; min-height: var(--header-h); padding-inline: var(--gutter); }
 
