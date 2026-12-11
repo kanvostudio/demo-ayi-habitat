@@ -1,0 +1,59 @@
+---
+/**
+ * Le dossier foncier d'un bien (second « moment » du DESIGN.md) :
+ * une chemise sable, un intercalaire par document, son statut, ce qu'il
+ * prouve, et le tampon « Vérifié » à la date de la dernière vérification.
+ */
+import type { Locale } from '../site.config';
+import { docLabels, docStatusLabels, propertyRef, type Property } from '../data/biens';
+import Icon from './Icon.astro';
+import Tampon from './Tampon.astro';
+
+interface Props { property: Property; lang: Locale }
+const { property: p, lang } = Astro.props;
+const fr = lang === 'fr';
+const fmtDate = (d: string) => new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${d}T12:00:00`));
+const dated = p.docs.filter((d) => d.status === 'ok' && d.date).map((d) => d.date as string).sort();
+const checkedOn = dated.at(-1) ?? '2026-11-14';
+const okCount = p.docs.filter((d) => d.status === 'ok').length;
+---
+<div class="dossier">
+  <div class="dossier__head">
+    <p class="ref">{fr ? 'Dossier' : 'File'} {propertyRef(p.slug)} · {okCount}/{p.docs.length} {fr ? 'pièces vérifiées' : 'documents verified'}</p>
+    <Tampon lang={lang} date={checkedOn} class="dossier__tampon" />
+  </div>
+  <ol class="dossier__list">
+    {p.docs.map((d, i) => {
+      const label = docLabels[d.key];
+      const icon = d.status === 'ok' ? 'check' : d.status === 'pending' ? 'clock' : 'scale';
+      const cls = d.status === 'ok' ? 'badge--ok' : d.status === 'pending' ? 'badge--pending' : 'badge--neutral';
+      return (
+        <li class="dossier__item">
+          <span class="dossier__tab ref" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="dossier__content">
+            <p class="dossier__title">
+              <strong>{label.title[lang]}</strong>
+              <span class={`badge ${cls}`}><Icon name={icon} /> {docStatusLabels[d.status][lang]}</span>
+            </p>
+            <p class="dossier__text">{label.text[lang]}</p>
+            {d.date && <p class="ref">{fr ? 'Délivré le' : 'Issued on'} <time datetime={d.date}>{fmtDate(d.date)}</time></p>}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+<style>
+  .dossier { position: relative; border-top: 1px solid var(--color-border-strong); }
+  .dossier__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .dossier__head .ref { color: var(--color-primary); letter-spacing: 0.06em; text-transform: uppercase; }
+  .dossier :global(.dossier__tampon) { margin-right: 0.5rem; }
+  .dossier__list { list-style: none; padding: 0; }
+  .dossier__item { display: grid; grid-template-columns: 2.75rem 1fr; padding-block: 1.1rem; border-top: 1px solid var(--color-border); }
+  .dossier__tab { color: var(--color-accent-text); padding-top: 0.2rem; }
+  .dossier__content { display: grid; gap: 0.35rem; }
+  .dossier__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.9rem; }
+  .dossier__title strong { font-family: var(--font-heading); font-weight: 500; font-size: 1.25rem; color: var(--color-primary); }
+  .dossier__text { font-size: 0.95rem; color: var(--color-text-muted); max-width: 60ch; }
+</style>

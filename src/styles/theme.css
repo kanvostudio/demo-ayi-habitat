@@ -1,0 +1,67 @@
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  THÈME : Ayi Habitat v2, archétype « L'immersion » (site sombre)
+ * ─────────────────────────────────────────────────────────────
+ * Voir design/DESIGN.md, section « Structure ».
+ * Palette d'origine conservée (latérite, bistre, sable, calque), passée en sombre.
+ *
+ * Contrastes (WCAG 2.1) sur le fond #15100D :
+ *  - calque  #F4F1EB (titres) .................... 16,8 : 1
+ *  - sable   #E8DFD0 (texte) ..................... 14,3 : 1
+ *  - sable éteint #B3A594 (texte secondaire) ..... 7,9 : 1
+ *  - latérite au soleil #D9774F (liens) .......... 6,0 : 1
+ *  - vert #8CC59A / ambre #E2B45C / rouge #F08A7E  9,5 / 9,8 / 7,8 : 1
+ *  - latérite #9B3A1C : décor seulement (2,7 : 1), jamais du texte sur sombre ;
+ *    calque sur latérite (bande d'appel) ......... 6,2 : 1
+ */
+:root {
+  color-scheme: dark;
+
+  /* Couleurs */
+  --color-bg: #15100d;             /* Bistre profond */
+  --color-surface: #1e1713;        /* Bandes alternées */
+  --color-surface-alt: #2a211c;    /* Champs, zones de dossier */
+  --color-primary: #f4f1eb;        /* Titres (calque) */
+  --color-primary-soft: #3a2e27;
+  --color-on-primary: #15100d;
+  --color-text: #e8dfd0;           /* Sable */
+  --color-text-muted: #b3a594;     /* Sable éteint */
+  --color-accent: #9b3a1c;         /* Latérite : décor, bande pleine, bornes */
+  --color-on-accent: #f4f1eb;
+  --color-accent-text: #d9774f;    /* Latérite au soleil : liens et accents en texte */
+  --color-border: rgb(232 223 208 / 0.16);
+  --color-border-strong: rgb(232 223 208 / 0.34);
+  --color-whatsapp: #25d366;
+  --color-success: #8cc59a;
+  --color-success-bg: rgb(140 197 154 / 0.1);
+  --color-warning: #e2b45c;
+  --color-warning-bg: rgb(226 180 92 / 0.1);
+  --color-error: #f08a7e;
+  --color-focus: #d9774f;
+
+  /* Polices (imports @fontsource dans src/layouts/BaseLayout.astro) */
+  --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Échelle typographique, mobile d'abord (titres plus grands : on respire) */
+  --fs-display: clamp(2.5rem, 1.6rem + 4.2vw, 5.25rem);
+  --fs-h1: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --fs-h2: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  --fs-h3: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --fs-body: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
+  --fs-small: 0.9rem;
+  --fs-mono: 0.78rem;
+
+  /* Formes : angles vifs, filets fins, aucune ombre */
+  --radius: 0;
+  --radius-card: 0;
+  --shadow: none;
+
+  /* Mise en page : pleine largeur, marges latérales généreuses */
+  --container: 88rem;
+  --measure: 38rem;
+  --gutter: 1.25rem;
+  --header-h: 4.5rem;
+  --space-section: clamp(4.5rem, 3rem + 7vw, 10rem);
+}

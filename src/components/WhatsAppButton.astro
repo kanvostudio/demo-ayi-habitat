@@ -1,0 +1,27 @@
+---
+/**
+ * WhatsApp, version « L'immersion » : une petite icône ronde à contour fin,
+ * placée dans le menu, l'appel final et le pied de page. Plus de pastille flottante.
+ * Lien wa.me simple, aucun script tiers. `message` : texte prérempli propre à la page.
+ * `label` : affiche le texte à côté de l'icône (sinon il reste lu par aria-label).
+ */
+import type { Locale } from '../site.config';
+import { useTranslations, whatsappLink } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale; message?: string; label?: boolean; class?: string }
+const { lang, message, label = false, class: cls } = Astro.props;
+const t = useTranslations(lang);
+---
+<a class:list={['wa', cls, { 'wa--label': label }]} href={whatsappLink(lang, message)} target="_blank" rel="noopener" aria-label={label ? undefined : t('cta.whatsapp')}>
+  <span class="wa__ring"><Icon name="whatsapp" /></span>
+  {label && <span class="wa__text">{t('cta.whatsapp')}</span>}
+</a>
+
+<style>
+  .wa { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 44px; color: var(--color-primary); text-decoration: none; }
+  .wa__ring { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border-strong); border-radius: 50%; transition: border-color 0.2s ease, color 0.2s ease; }
+  .wa__ring :global(svg) { width: 19px; height: 19px; }
+  .wa:hover .wa__ring { border-color: var(--color-whatsapp); color: var(--color-whatsapp); }
+  .wa__text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.45em; text-decoration-color: var(--color-border-strong); }
+</style>

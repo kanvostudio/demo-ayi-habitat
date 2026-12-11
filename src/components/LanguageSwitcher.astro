@@ -1,0 +1,24 @@
+---
+/** Lien vers la même page dans l'autre langue (masqué si le site est monolingue). */
+import { site, type Locale } from '../site.config';
+import { useTranslations, isMultilingual, routes } from '../i18n/ui';
+
+interface Props { lang: Locale; alternates?: Partial<Record<Locale, string>> }
+const { lang, alternates = {} } = Astro.props;
+const t = useTranslations(lang);
+const target = site.locales.find((l) => l !== lang) ?? lang;
+const href = alternates[target] ?? routes.home[target];
+---
+{isMultilingual && (
+  <a class="lang-switch" href={href} hreflang={target} lang={target} aria-label={`${t('lang.label')} : ${t('lang.switch')}`}>
+    <span class="lang-switch__cur" aria-hidden="true">{lang.toUpperCase()}</span>
+    <span aria-hidden="true">/</span>
+    <span>{target.toUpperCase()}</span>
+  </a>
+)}
+
+<style>
+  .lang-switch { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; color: var(--color-primary); text-decoration: none; }
+  .lang-switch span:last-child { text-decoration: underline; text-decoration-color: var(--color-accent-text); text-underline-offset: 0.45em; }
+  .lang-switch__cur, .lang-switch span:nth-child(2) { color: var(--color-text-muted); }
+</style>

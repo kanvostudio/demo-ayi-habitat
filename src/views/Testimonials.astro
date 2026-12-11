@@ -1,0 +1,73 @@
+---
+/** Témoignages (fictifs, démo) de membres de la diaspora. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+import { testimonials } from '../data/temoignages';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+---
+<BaseLayout
+  lang={lang}
+  title={fr ? 'Témoignages de la diaspora' : 'Diaspora testimonials'}
+  description={fr
+    ? 'Ils vivent en France, en Belgique, au Canada, aux États-Unis ou au Royaume-Uni et ont acheté au Bénin à distance : visite vidéo, notaire, paiement échelonné.'
+    : 'They live in France, Belgium, Canada, the US or the UK and bought in Benin remotely: video tour, notary, staged payments.'}
+  alternates={routes.testimonials}
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">{fr ? 'Témoignages' : 'Testimonials'}</p>
+      <h1>{fr ? 'Ils ont acheté au Bénin sans être sur place' : 'They bought in Benin without being there'}</h1>
+      <p>{fr
+        ? 'Lyon, Montréal, Bruxelles, Houston, Paris, Londres : leurs questions étaient sans doute les vôtres.'
+        : 'Lyon, Montreal, Brussels, Houston, Paris, London: their questions were probably yours too.'}</p>
+      <p class="ref demo-note">{fr
+        ? 'Site de démonstration : ces témoignages et ces personnes sont fictifs. Sur un vrai site, ils seraient publiés avec l’accord écrit des clients.'
+        : 'Demo website: these testimonials and people are fictional. On a real website, they would be published with the clients’ written consent.'}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <ol class="container quotes">
+      {testimonials.map((q, i) => (
+        <li>
+          <figure class="voice">
+            <figcaption>
+              <span class="ref voice__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="avatar" aria-hidden="true">{q.initials}</span>
+              <span><strong>{q.name}</strong><span class="ref">{q.place[lang]}</span><span class="ref">{q.property[lang]}</span></span>
+            </figcaption>
+            <blockquote><p>« {q.quote[lang]} »</p></blockquote>
+          </figure>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-title">
+    <h2 id="cta-title">{fr ? 'À votre tour ?' : 'Your turn?'}</h2>
+    <div class="stack">
+      <p>{fr ? 'Commencez par une visite vidéo, sans engagement.' : 'Start with a video tour, no commitment.'}</p>
+      <a class="btn" href={`${routes.contact[lang]}#visio`}>{t('cta.visio')}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .demo-note { max-width: 46ch; }
+  .quotes { list-style: none; border-top: 1px solid var(--color-border-strong); }
+  .voice { display: grid; gap: 1.5rem; padding-block: clamp(2rem, 1.5rem + 2.5vw, 3.75rem); border-bottom: 1px solid var(--color-border); }
+  .voice figcaption { display: flex; align-items: center; gap: 0.9rem; font-size: var(--fs-small); color: var(--color-text-muted); }
+  .voice figcaption strong { display: block; color: var(--color-primary); font-weight: 600; }
+  .voice figcaption .ref { display: block; }
+  .voice__n { color: var(--color-accent-text) !important; min-width: 1.75rem; }
+  .voice blockquote p { font-family: var(--font-heading); font-weight: 500; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2.1rem); line-height: 1.3; letter-spacing: -0.01em; color: var(--color-primary); max-width: 34ch; text-wrap: pretty; }
+  @media (min-width: 56rem) {
+    .voice { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 4rem; align-items: start; }
+    .voice figcaption { align-items: flex-start; }
+  }
+</style>

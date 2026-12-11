@@ -1,0 +1,14 @@
+---
+/** Tampon « Vérifié » du dossier foncier : un seul par page, à la date de la vérification. */
+import type { Locale } from '../site.config';
+
+interface Props { lang: Locale; date: string; class?: string }
+const { lang, date, class: cls = '' } = Astro.props;
+const fr = lang === 'fr';
+const d = new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${date}T12:00:00`));
+---
+<p class:list={['tampon', cls]}>
+  <span class="tampon__main">{fr ? 'Vérifié' : 'Verified'}</span>
+  <span class="tampon__date">{fr ? 'le' : 'on'} <time datetime={date}>{d}</time></span>
+  <span class="tampon__by">Ayi Habitat · {fr ? 'service foncier' : 'land desk'}</span>
+</p>

@@ -1,0 +1,28 @@
+{
+  "name": "demo-immo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Démo Kanvo Studio : Ayi Habitat, promoteur immobilier fictif pour la diaspora (Astro, FR/EN).",
+  "scripts": {
+    "dev": "astro dev --port 4333",
+    "build": "astro build",
+    "preview": "astro preview --port 4333",
+    "check": "astro check",
+    "og": "node scripts/og-immo.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "astro": "^7.4.14",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
+}

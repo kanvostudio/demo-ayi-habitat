@@ -1,0 +1,109 @@
+/* ─────────────────────────────────────────────────────────────
+ *  STYLES PROPRES À AYI HABITAT v2 « L'immersion » (en plus de global.css)
+ *  Site sombre, pleine largeur, filets fins, aucune boîte.
+ *  Signature discrète : la borne (croix latérite devant les références,
+ *  B1… dans les parcours) et le tampon « Vérifié » du dossier foncier.
+ * ───────────────────────────────────────────────────────────── */
+
+/* Références et sur-titres : petites capitales Plex Mono, précédées de la borne */
+.ref { font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.02em; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.kicker, .mark { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+.kicker::before, .mark::before { content: '+'; font-size: 1.1em; color: var(--color-accent-text); }
+
+/* Ancien séparateur « limite » : un simple filet */
+.limite { height: 1px; background: var(--color-border); }
+
+/* ── Tampon « Vérifié » (dossier foncier) : contour latérite clair, sur fond sombre ── */
+.tampon { display: inline-grid; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.9rem 0.6rem; border: 1px solid var(--color-accent-text); outline: 1px solid var(--color-accent-text); outline-offset: 3px; color: var(--color-accent-text); transform: rotate(-3deg); text-align: center; line-height: 1.15; }
+.tampon__main { font-family: var(--font-heading); font-weight: 500; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.tampon__date, .tampon__by { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; }
+
+/* ── Statuts : texte mono coloré, sans pastille pleine ── */
+.badge { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; line-height: 1.4; white-space: nowrap; text-transform: uppercase; }
+.badge svg { width: 1em; height: 1em; }
+.badge--ok { color: var(--color-success); }
+.badge--pending { color: var(--color-warning); }
+.badge--neutral, .badge--dark { color: var(--color-text-muted); }
+.badge + .badge::before { content: '·'; margin-right: 0.35rem; color: var(--color-text-muted); }
+
+/* Prix : FCFA en clair, l'équivalent en euros en mono */
+.price { font-family: var(--font-body); font-weight: 400; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.price small { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 0.78rem; color: var(--color-text-muted); }
+
+/* Listes : des lignes séparées par des filets */
+.checklist { list-style: none; padding: 0; border-top: 1px solid var(--color-border); }
+.checklist li { display: flex; gap: 0.75rem; align-items: flex-start; padding-block: 0.75rem; border-bottom: 1px solid var(--color-border); }
+.checklist svg { flex-shrink: 0; margin-top: 0.3em; color: var(--color-success); }
+.checklist--x svg { color: var(--color-error); }
+
+/* ── Étapes : un tracé de bornes B1, B2… reliées par un pointillé latérite ── */
+.steps { list-style: none; padding: 0; display: grid; gap: 0; counter-reset: step; }
+.steps > li { position: relative; padding: 0 0 2rem 3.25rem; counter-increment: step; }
+.steps > li::before { content: 'B' counter(step); position: absolute; left: 0; top: 0.15rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--color-accent); color: var(--color-accent-text); font: 500 0.72rem/1 var(--font-mono); z-index: 1; background: var(--color-bg); }
+.steps > li::after { content: ''; position: absolute; left: 0.95rem; top: 2.2rem; bottom: 0.2rem; border-left: 1px dashed var(--color-accent); }
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li:last-child::after { display: none; }
+.steps h3 { margin-bottom: 0.35rem; font-family: var(--font-body); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+.steps p { color: var(--color-text-muted); }
+.section--alt .steps > li::before { background: var(--color-surface); }
+
+/* ── En-tête des pages intérieures : grand titre, beaucoup d'air, un filet ── */
+.page-head { padding-block: clamp(3rem, 2rem + 5vw, 7rem) clamp(2.5rem, 2rem + 3vw, 4.5rem); border-bottom: 1px solid var(--color-border); }
+.page-head .container { display: grid; gap: 1.25rem; }
+.page-head h1 { max-width: 16ch; font-size: var(--fs-display); line-height: 1; letter-spacing: -0.03em; }
+.page-head p:not(.kicker) { max-width: var(--measure); color: var(--color-text-muted); }
+.page-head .limite { display: none; }
+@media (min-width: 64rem) {
+  .page-head .container { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; column-gap: 4rem; }
+  .page-head .kicker { grid-column: 1 / -1; }
+  .page-head h1 { grid-column: 1; grid-row: 2 / span 3; align-self: end; }
+  .page-head .container > :not(.kicker):not(h1) { grid-column: 2; }
+}
+
+/* Page courte (merci, 404) : le titre occupe l'écran */
+.page-head--solo { min-height: calc(80svh - var(--header-h)); display: grid; align-items: end; border-bottom: 0; }
+.page-head--solo .btn-row { margin-top: 1rem; gap: 1.5rem 2rem; align-items: center; }
+
+/* Note de bas de section (sources, avertissements) */
+.fineprint { font-size: var(--fs-small); color: var(--color-text-muted); max-width: 70ch; }
+
+/* ── Bande d'appel : aplat latérite pleine largeur, texte calque (6,2 : 1) ── */
+.cta-band { display: grid; gap: 1.5rem; margin-inline: calc(50% - 50vw); padding-block: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); padding-inline: max(var(--gutter), calc(50vw - var(--container) / 2 + var(--gutter))); background: var(--color-accent); color: var(--color-on-accent); }
+.cta-band h2 { color: inherit; max-width: 18ch; }
+.cta-band p { color: inherit; max-width: 40ch; }
+.cta-band .btn, .cta-band a { color: var(--color-on-accent); text-decoration-color: var(--color-on-accent); }
+.cta-band .wa__ring { border-color: rgb(244 241 235 / 0.6); }
+.cta-band :focus-visible { outline-color: var(--color-on-accent); }
+@media (min-width: 56rem) { .cta-band { grid-template-columns: 3fr 2fr; align-items: end; column-gap: 4rem; } }
+.section:has(> .container > .cta-band) { padding-block: 0; }
+
+/* Initiales des témoins (jamais de photo) */
+.avatar { flex-shrink: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-border-strong); border-radius: 50%; color: var(--color-primary); font: 500 0.8rem/1 var(--font-mono); }
+
+/* ── Grille des biens (catalogue React) : sans boîte ── */
+.prop-grid { display: grid; gap: 3rem 1.5rem; list-style: none; padding: 0; }
+@media (min-width: 40rem) { .prop-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .prop-grid { grid-template-columns: repeat(3, 1fr); column-gap: 2rem; } }
+.prop-card { position: relative; display: flex; flex-direction: column; height: 100%; }
+.prop-card__media { position: relative; aspect-ratio: 3 / 2; background: var(--color-surface); overflow: hidden; }
+.prop-card__media img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s ease; }
+.prop-card:hover .prop-card__media img { opacity: 0.85; }
+.prop-card__badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1rem; }
+.prop-card__body { display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+.prop-card__place { font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: 0.02em; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.35rem; margin-top: 0.25rem; }
+.prop-card__title { font-family: var(--font-heading); font-weight: 500; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.01em; }
+.prop-card__title a { color: var(--color-primary); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.25em; transition: text-decoration-color 0.2s ease; }
+.prop-card__title a::after { content: ''; position: absolute; inset: 0; } /* toute la carte est cliquable */
+.prop-card:hover .prop-card__title a { text-decoration-color: var(--color-accent-text); }
+.prop-card__facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: var(--fs-small); color: var(--color-text-muted); }
+.prop-card__facts span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.prop-card__foot { margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--color-border); display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; }
+.prop-card__foot .price { font-size: 1.1rem; line-height: 1.25; }
+.prop-card__tf { display: inline-flex; align-items: center; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-success); }
+
+/* ── Galerie horizontale réutilisable (biens similaires) ── */
+.rail { list-style: none; margin: 0; padding: 0 var(--gutter) 1.5rem; display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 24rem); gap: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+.rail > li { scroll-snap-align: start; }
+@media (min-width: 88rem) { .rail { padding-inline: calc((100vw - var(--container)) / 2 + var(--gutter)); scroll-padding-inline: calc((100vw - var(--container)) / 2 + var(--gutter)); } }
+
+@media (prefers-reduced-motion: reduce) { .prop-card__media img { transition: none; } }

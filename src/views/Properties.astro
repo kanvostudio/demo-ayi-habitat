@@ -1,0 +1,76 @@
+---
+/** Catalogue des biens et parcelles, avec l'îlot React de filtres. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Catalogue from '../components/islands/Catalogue';
+import type { Locale } from '../site.config';
+import { routes, whatsappLink } from '../i18n/ui';
+import { cities, properties, typeLabels, types } from '../data/biens';
+import { toCards } from '../lib/cards';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const cards = await toCards(properties, lang);
+const typeOptions = types.map((v) => ({ value: v, label: typeLabels[v][lang] }));
+const waSearch = whatsappLink(lang, fr
+  ? 'Bonjour Ayi Habitat, je cherche un bien au Bénin. Ville : … Type : … Budget : …'
+  : 'Hello Ayi Habitat, I am looking for a property in Benin. City: … Type: … Budget: …');
+---
+<BaseLayout
+  lang={lang}
+  title={fr ? 'Biens et parcelles sous titre foncier' : 'Homes and plots with a land title'}
+  description={fr
+    ? 'Villas, appartements, duplex et parcelles titrés à Cotonou, Abomey-Calavi, Porto-Novo, Ouidah et Sèmè-Podji. Filtrez par ville, type et budget en FCFA ou en euros.'
+    : 'Titled villas, apartments, duplexes and plots in Cotonou, Abomey-Calavi, Porto-Novo, Ouidah and Sèmè-Podji. Filter by city, type and budget in CFA francs or euros.'}
+  alternates={routes.properties}
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">{fr ? 'Catalogue · 8 biens' : 'Catalogue · 8 properties'}</p>
+      <h1>{fr ? 'Biens et parcelles sous titre foncier' : 'Homes and plots with a land title'}</h1>
+      <p>{fr
+        ? 'Chaque bien affiché a un dossier foncier vérifié, transmis avant toute réservation. Prix en FCFA, convertis en euros à la parité fixe.'
+        : 'Every listed property has a checked land file, sent to you before any reservation. Prices in CFA francs, converted to euros at the fixed peg.'}</p>
+    </div>
+  </section>
+
+  <section class="section section--catalogue">
+    <div class="container">
+      <h2 class="sr-only">{fr ? 'Biens disponibles' : 'Available properties'}</h2>
+      <Catalogue client:visible cards={cards} lang={lang} cities={cities} types={typeOptions} whatsappHref={waSearch} />
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-title">
+    <h2 id="cta-title">{fr ? 'Vous ne trouvez pas le bien idéal ?' : 'Can’t find the right property?'}</h2>
+    <div class="stack">
+      <p>{fr ? 'Décrivez votre projet : nous vous proposons des biens titrés avant leur mise en ligne.' : 'Describe your project: we will suggest titled properties before they go online.'}</p>
+      <a class="btn" href={waSearch} target="_blank" rel="noopener">{fr ? 'Décrire ma recherche sur WhatsApp' : 'Describe my search on WhatsApp'}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .section--catalogue { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .filters { display: grid; gap: 1.5rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); }
+  .filters__row { display: grid; gap: 1.25rem; }
+  @media (min-width: 40rem) { .filters__row { grid-template-columns: repeat(3, 1fr); column-gap: 2rem; } .filters__row--chips { grid-template-columns: 1fr auto; align-items: end; } }
+  .filters .field label, .chips legend { font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+  .filters select { appearance: auto; background: var(--color-bg); border: 0; border-bottom: 1px solid var(--color-border-strong); padding-inline: 0; color: var(--color-primary); }
+  .filters select option { background: var(--color-surface); color: var(--color-text); }
+  .chips { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .chips legend { width: 100%; margin-bottom: 0.4rem; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
+  .chip:hover span { color: var(--color-primary); }
+  .chip input:checked + span { color: var(--color-primary); text-decoration-color: var(--color-accent-text); }
+  .chip input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  .catalogue__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .catalogue__count { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-primary); }
+  .catalogue__count svg { color: var(--color-accent-text); }
+  .catalogue__reset { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0; background: none; border: 0; color: var(--color-primary); text-decoration: underline; text-decoration-color: var(--color-accent-text); text-underline-offset: 0.45em; cursor: pointer; }
+  .catalogue__empty { display: grid; gap: 0.75rem; padding: 2rem 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+  .catalogue__empty strong { font-family: var(--font-heading); font-weight: 500; font-size: 1.6rem; color: var(--color-primary); }
+  .catalogue__rate { margin-top: 2.5rem; }
+</style>

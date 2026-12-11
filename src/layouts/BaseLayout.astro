@@ -1,0 +1,82 @@
+---
+/**
+ * Mise en page commune à toutes les pages.
+ * Usage :
+ *   <BaseLayout lang="fr" title="Contact" description="…" alternates={{ fr: '/contact/', en: '/en/contact/' }}>
+ *     …contenu…
+ *   </BaseLayout>
+ */
+// Polices auto-hébergées, sous-ensemble latin : Newsreader (titres), Public Sans (texte), IBM Plex Mono (références).
+import '@fontsource/newsreader/latin-500.css';
+import '@fontsource/newsreader/latin-600.css';
+import '@fontsource/public-sans/latin-400.css';
+import '@fontsource/public-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/theme.css';
+import '../styles/global.css';
+import '../styles/immo.css';
+// Préchargement des polices visibles au premier écran : évite le décalage de mise en page au chargement.
+import fontHeading from '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url';
+import fontBody from '@fontsource/public-sans/files/public-sans-latin-400-normal.woff2?url';
+import fontMono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+
+import { site, type Locale } from '../site.config';
+import { htmlLang, useTranslations } from '../i18n/ui';
+import SEO from '../components/SEO.astro';
+import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description?: string;
+  alternates?: Partial<Record<Locale, string>>;
+  image?: string;
+  noindex?: boolean;
+  /** Message WhatsApp prérempli propre à cette page (gardé pour compatibilité des vues). */
+  whatsappMessage?: string;
+  /** En-tête transparent posé sur un héros plein écran (accueil). */
+  overlayHeader?: boolean;
+}
+
+const { lang, title, description = site.description[lang], alternates, image, noindex, overlayHeader = false } = Astro.props;
+const t = useTranslations(lang);
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preload" href={fontHeading} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontMono} as="font" type="font/woff2" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15100d" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <SEO title={title} description={description} lang={lang} alternates={alternates} image={image} noindex={noindex} />
+    <LocalBusinessSchema lang={lang} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">{t('skip')}</a>
+    {site.concept.enabled && (
+      <div class="concept-banner" role="note">
+        {t('concept.banner')} <strong>{site.concept.realName || site.name}</strong>.
+      </div>
+    )}
+    <Header lang={lang} alternates={alternates} overlay={overlayHeader} />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer lang={lang} alternates={alternates} />
+  </body>
+</html>
+
+<style>
+  .concept-banner {
+    padding: 0.5rem 1rem; text-align: center; font-size: 0.85rem; line-height: 1.4;
+    background: #fff4d6; color: #5a3d00; border-bottom: 1px solid #e8c873;
+  }
+</style>

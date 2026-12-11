@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { routes } from '../i18n/ui';
+---
+<BaseLayout lang="fr" title="Page introuvable" noindex>
+  <section class="page-head page-head--solo">
+    <div class="container">
+      <p class="kicker">404</p>
+      <h1>Page introuvable</h1>
+      <p>Cette page n'existe pas ou a été déplacée. <span lang="en">This page does not exist or has moved.</span></p>
+      <div class="btn-row">
+        <a class="btn" href={routes.home.fr}>Retour à l'accueil</a>
+        <a class="btn btn--secondary" href={routes.home.en} lang="en">Back to home</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,58 @@
+---
+/**
+ * Galerie photo : défilement horizontal natif (scroll-snap), fonctionne au doigt
+ * et sans JavaScript. Les boutons précédent / suivant sont un bonus (~300 octets).
+ */
+import { Image } from 'astro:assets';
+import type { Locale } from '../site.config';
+import { photos, type PhotoKey } from '../data/photos';
+import Icon from './Icon.astro';
+
+interface Props { items: PhotoKey[]; lang: Locale; label: string }
+const { items, lang, label } = Astro.props;
+const fr = lang === 'fr';
+---
+<div class="gallery" data-gallery>
+  <ul class="gallery__track" aria-label={label} tabindex="0">
+    {items.map((key, i) => (
+      <li class="gallery__slide">
+        <Image
+          src={photos[key].src} alt={photos[key].alt[lang]}
+          widths={[640, 960, 1280]} sizes="100vw"
+          width={1280} height={800} fit="cover" format="webp" quality={46}
+          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined}
+        />
+        <span class="gallery__count">{i + 1} / {items.length}</span>
+      </li>
+    ))}
+  </ul>
+  <button class="gallery__btn gallery__btn--prev" type="button" aria-label={fr ? 'Photo précédente' : 'Previous photo'} hidden><Icon name="chevron-left" /></button>
+  <button class="gallery__btn gallery__btn--next" type="button" aria-label={fr ? 'Photo suivante' : 'Next photo'} hidden><Icon name="chevron-right" /></button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const track = g.querySelector<HTMLElement>('.gallery__track')!;
+    const go = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+    g.querySelectorAll<HTMLButtonElement>('.gallery__btn').forEach((b) => {
+      b.hidden = false;
+      b.addEventListener('click', () => go(b.classList.contains('gallery__btn--next') ? 1 : -1));
+    });
+  });
+</script>
+
+<style>
+  /* Galerie bord à bord : défilement natif, compteur mono, flèches rondes à contour fin */
+  .gallery { position: relative; background: var(--color-surface); }
+  .gallery__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; padding: 0; scrollbar-width: none; }
+  .gallery__track::-webkit-scrollbar { display: none; }
+  .gallery__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; aspect-ratio: 4 / 3; }
+  @media (min-width: 48rem) { .gallery__slide { aspect-ratio: auto; height: min(78svh, 50rem); } }
+  .gallery__slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .gallery__count { position: absolute; left: var(--gutter); bottom: 1rem; color: var(--color-primary); font: 500 var(--fs-mono)/1.4 var(--font-mono); letter-spacing: 0.08em; text-shadow: 0 1px 6px rgb(21 16 13 / 0.9); }
+  .gallery__btn { position: absolute; bottom: 1rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(244 241 235 / 0.6); border-radius: 50%; background: rgb(21 16 13 / 0.45); color: var(--color-primary); font-size: 1.2rem; cursor: pointer; }
+  .gallery__btn:hover { border-color: var(--color-accent-text); }
+  .gallery__btn[hidden] { display: none; }
+  .gallery__btn--prev { right: calc(var(--gutter) + 52px); }
+  .gallery__btn--next { right: var(--gutter); }
+</style>

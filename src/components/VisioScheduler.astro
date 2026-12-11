@@ -1,0 +1,234 @@
+---
+/**
+ * Prise de rendez-vous de visite vidéo selon le fuseau horaire du visiteur.
+ * - Les créneaux sont définis en heure de Cotonou (UTC+1, sans heure d'été)
+ *   et affichés dans le fuseau choisi (détecté automatiquement).
+ * - Validation par WhatsApp (message prérempli) + fichier agenda .ics.
+ * - JavaScript natif (~2 Ko), pas de React, aucun service tiers.
+ * - Sans JavaScript : simple bouton WhatsApp.
+ */
+import { site, type Locale } from '../site.config';
+import { whatsappLink } from '../i18n/ui';
+import { properties } from '../data/biens';
+import Icon from './Icon.astro';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+const zones = [
+  { tz: 'Europe/Paris', fr: 'France, Belgique, Suisse (Paris)', en: 'France, Belgium, Switzerland (Paris)' },
+  { tz: 'Europe/London', fr: 'Royaume-Uni (Londres)', en: 'United Kingdom (London)' },
+  { tz: 'Europe/Berlin', fr: 'Allemagne, Italie (Berlin)', en: 'Germany, Italy (Berlin)' },
+  { tz: 'America/Toronto', fr: 'Canada Est (Montréal, Toronto)', en: 'Eastern Canada (Montreal, Toronto)' },
+  { tz: 'America/New_York', fr: 'États-Unis Est (New York)', en: 'US East (New York)' },
+  { tz: 'America/Chicago', fr: 'États-Unis Centre (Houston, Chicago)', en: 'US Central (Houston, Chicago)' },
+  { tz: 'America/Los_Angeles', fr: 'États-Unis Ouest (Los Angeles)', en: 'US West (Los Angeles)' },
+  { tz: 'Africa/Abidjan', fr: 'Côte d’Ivoire, Sénégal (GMT)', en: 'Côte d’Ivoire, Senegal (GMT)' },
+  { tz: 'Africa/Lagos', fr: 'Bénin, Nigeria (Cotonou)', en: 'Benin, Nigeria (Cotonou)' },
+  { tz: 'Asia/Dubai', fr: 'Émirats arabes unis (Dubaï)', en: 'United Arab Emirates (Dubai)' },
+];
+
+const i18n = fr
+  ? {
+      days: 'Choisissez un jour', slots: 'Choisissez un horaire', local: 'votre heure', cotonou: 'à Cotonou',
+      none: 'Aucun créneau restant ce jour-là : choisissez un autre jour.',
+      summary: 'Visite vidéo le', confirm: 'Confirmer sur WhatsApp', ics: 'Ajouter à mon agenda',
+      msg: 'Bonjour Ayi Habitat, je souhaite planifier une visite vidéo',
+      msgOf: 'du bien', msgOn: 'le', msgAt: 'à', msgSo: 'soit', msgCot: 'heure de Cotonou', msgName: 'Mon nom :',
+      icsTitle: 'Visite vidéo Ayi Habitat (démo)',
+    }
+  : {
+      days: 'Pick a day', slots: 'Pick a time', local: 'your time', cotonou: 'in Cotonou',
+      none: 'No slots left that day: please pick another day.',
+      summary: 'Video tour on', confirm: 'Confirm on WhatsApp', ics: 'Add to my calendar',
+      msg: 'Hello Ayi Habitat, I would like to book a video tour',
+      msgOf: 'of', msgOn: 'on', msgAt: 'at', msgSo: 'which is', msgCot: 'Cotonou time', msgName: 'My name:',
+      icsTitle: 'Ayi Habitat video tour (demo)',
+    };
+---
+<div class="visio" data-visio data-lang={lang} data-wa={site.contact.whatsapp} data-i18n={JSON.stringify(i18n)}>
+  <div class="visio__nojs">
+    <p>{fr ? 'Indiquez-nous votre ville et vos disponibilités sur WhatsApp : nous vous proposons un créneau.' : 'Send us your city and availability on WhatsApp: we will suggest a time.'}</p>
+    <a class="btn" href={whatsappLink(lang, i18n.msg)} target="_blank" rel="noopener">{fr ? 'Demander un créneau sur WhatsApp' : 'Ask for a slot on WhatsApp'}</a>
+  </div>
+
+  <form class="visio__form" hidden onsubmit="return false">
+    <div class="grid grid--2">
+      <div class="field">
+        <label for="v-tz">{fr ? 'Vous êtes où ?' : 'Where are you?'}</label>
+        <select id="v-tz" name="tz">
+          {zones.map((z) => <option value={z.tz}>{z[lang]}</option>)}
+        </select>
+        <span class="field__hint" data-now></span>
+      </div>
+      <div class="field">
+        <label for="v-prop">{fr ? 'Bien à visiter' : 'Property to visit'}</label>
+        <select id="v-prop" name="prop">
+          <option value="">{fr ? 'Plusieurs biens / je ne sais pas encore' : 'Several properties / not sure yet'}</option>
+          {properties.filter((p) => p.status !== 'reserve').map((p) => <option value={p.slug} data-name={p.name[lang]}>{p.name[lang]}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="visio__group">
+      <legend>{i18n.days}</legend>
+      <div class="visio__days" data-days></div>
+    </fieldset>
+    <fieldset class="visio__group">
+      <legend>{i18n.slots}</legend>
+      <div class="visio__slots" data-slots></div>
+    </fieldset>
+
+    <div class="visio__summary" data-summary hidden>
+      <p data-summary-text></p>
+      <div class="btn-row">
+        <a class="btn" href={whatsappLink(lang, i18n.msg)} data-confirm target="_blank" rel="noopener">{i18n.confirm}</a>
+        <button class="btn btn--secondary btn--noarrow" type="button" data-ics><Icon name="calendar" /> {i18n.ics}</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  type I18n = Record<string, string>;
+  const COTONOU_OFFSET = 1; // UTC+1 toute l'année
+  const SLOTS: Record<number, number[]> = { 1: [9, 10, 11, 14, 15, 16, 17, 18, 20, 21], 2: [9, 10, 11, 14, 15, 16, 17, 18, 20, 21], 3: [9, 10, 11, 14, 15, 16, 17, 18, 20, 21], 4: [9, 10, 11, 14, 15, 16, 17, 18, 20, 21], 5: [9, 10, 11, 14, 15, 16, 17, 18, 20, 21], 6: [9, 10, 11, 12, 13] };
+
+  document.querySelectorAll<HTMLElement>('[data-visio]').forEach((root) => {
+    const lang = root.dataset.lang === 'en' ? 'en' : 'fr';
+    const loc = lang === 'fr' ? 'fr-FR' : 'en-GB';
+    const t = JSON.parse(root.dataset.i18n!) as I18n;
+    const form = root.querySelector<HTMLFormElement>('.visio__form')!;
+    const tzSel = form.querySelector<HTMLSelectElement>('#v-tz')!;
+    const propSel = form.querySelector<HTMLSelectElement>('#v-prop')!;
+    const daysEl = form.querySelector<HTMLElement>('[data-days]')!;
+    const slotsEl = form.querySelector<HTMLElement>('[data-slots]')!;
+    const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+    const summaryText = form.querySelector<HTMLElement>('[data-summary-text]')!;
+    const confirm = form.querySelector<HTMLAnchorElement>('[data-confirm]')!;
+    const nowHint = form.querySelector<HTMLElement>('[data-now]')!;
+
+    root.querySelector<HTMLElement>('.visio__nojs')!.hidden = true;
+    form.hidden = false;
+
+    // Fuseau détecté : sélectionné s'il est dans la liste, sinon ajouté en tête.
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected && ![...tzSel.options].some((o) => o.value === detected)) {
+      tzSel.add(new Option(`${detected} (${lang === 'fr' ? 'détecté' : 'detected'})`, detected), 0);
+    }
+    if (detected) tzSel.value = detected;
+    const wanted = new URLSearchParams(location.search).get('bien');
+    if (wanted && [...propSel.options].some((o) => o.value === wanted)) propSel.value = wanted;
+
+    let day: Date | null = null; // minuit (UTC) du jour choisi, en calendrier de Cotonou
+    let slot: Date | null = null; // instant UTC du créneau
+
+    const fmt = (d: Date, tz: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { timeZone: tz, ...o }).format(d);
+    const slotInstant = (d: Date, hour: number) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour - COTONOU_OFFSET));
+
+    function renderNow() {
+      nowHint.textContent = `${lang === 'fr' ? 'Il est' : 'It is'} ${fmt(new Date(), tzSel.value, { hour: '2-digit', minute: '2-digit' })} ${lang === 'fr' ? 'chez vous et' : 'for you and'} ${fmt(new Date(), 'Africa/Lagos', { hour: '2-digit', minute: '2-digit' })} ${t.cotonou}.`;
+    }
+
+    function renderDays() {
+      daysEl.replaceChildren();
+      const now = new Date();
+      const cot = new Date(now.getTime() + COTONOU_OFFSET * 3600e3); // horloge de Cotonou
+      let added = 0;
+      for (let i = 0; added < 8 && i < 14; i++) {
+        const d = new Date(Date.UTC(cot.getUTCFullYear(), cot.getUTCMonth(), cot.getUTCDate() + i));
+        if (!SLOTS[d.getUTCDay()]) continue; // pas de visite le dimanche
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-btn';
+        b.textContent = new Intl.DateTimeFormat(loc, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { day = d; slot = null; renderDays(); renderSlots(); renderSummary(); });
+        if (!day && added === 0) day = d;
+        if (day && d.getTime() === day.getTime()) b.setAttribute('aria-pressed', 'true');
+        daysEl.append(b);
+        added++;
+      }
+    }
+
+    function renderSlots() {
+      slotsEl.replaceChildren();
+      if (!day) return;
+      const tz = tzSel.value;
+      const minTime = Date.now() + 2 * 3600e3; // au moins 2 h à l'avance
+      const hours = (SLOTS[day.getUTCDay()] ?? []).filter((h) => slotInstant(day!, h).getTime() > minTime);
+      if (!hours.length) { const p = document.createElement('p'); p.className = 'fineprint'; p.textContent = t.none; slotsEl.append(p); return; }
+      for (const h of hours) {
+        const at = slotInstant(day, h);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slot-btn';
+        b.setAttribute('aria-pressed', String(!!slot && slot.getTime() === at.getTime()));
+        const local = fmt(at, tz, { hour: '2-digit', minute: '2-digit' });
+        const sameDay = fmt(at, tz, { day: 'numeric' }) === fmt(at, 'Africa/Lagos', { day: 'numeric' });
+        b.innerHTML = `<strong>${local}${sameDay ? '' : ` <small>(${fmt(at, tz, { weekday: 'short' })})</small>`}</strong><span>${String(h).padStart(2, '0')}:00 ${t.cotonou}</span>`;
+        b.setAttribute('aria-label', `${local} ${t.local}, ${String(h).padStart(2, '0')}:00 ${t.cotonou}`);
+        b.addEventListener('click', () => { slot = at; renderSlots(); renderSummary(); });
+        slotsEl.append(b);
+      }
+    }
+
+    function renderSummary() {
+      if (!slot) { summary.hidden = true; return; }
+      const tz = tzSel.value;
+      const tzLabel = tzSel.selectedOptions[0]?.text ?? tz;
+      const localFull = fmt(slot, tz, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      const cotTime = fmt(slot, 'Africa/Lagos', { hour: '2-digit', minute: '2-digit' });
+      summaryText.textContent = `${t.summary} ${localFull} (${tzLabel}), ${t.msgSo} ${cotTime} ${t.msgCot}.`;
+      const propOpt = propSel.selectedOptions[0];
+      const propPart = propSel.value ? ` ${t.msgOf} « ${propOpt.dataset.name} »` : '';
+      const msg = `${t.msg}${propPart} ${t.msgOn} ${localFull} (${tzLabel}), ${t.msgSo} ${cotTime} ${t.msgCot}. ${t.msgName} `;
+      confirm.href = `https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(msg)}`;
+      summary.hidden = false;
+    }
+
+    // Fichier agenda .ics (généré dans le navigateur, rien n'est envoyé).
+    form.querySelector<HTMLButtonElement>('[data-ics]')!.addEventListener('click', () => {
+      if (!slot) return;
+      const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const end = new Date(slot.getTime() + 45 * 60e3);
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ayi Habitat demo//FR', 'BEGIN:VEVENT',
+        `UID:${stamp(slot)}-visio@ayihabitat.example`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(slot)}`, `DTEND:${stamp(end)}`,
+        `SUMMARY:${t.icsTitle}`, 'DESCRIPTION:WhatsApp video call', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'visite-video-ayi-habitat.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    tzSel.addEventListener('change', () => { renderNow(); renderSlots(); renderSummary(); });
+    propSel.addEventListener('change', renderSummary);
+    renderNow(); renderDays(); renderSlots();
+  });
+</script>
+
+<style>
+  .visio { border-top: 1px solid var(--color-border-strong); padding-top: 1.5rem; }
+  .visio__nojs { display: grid; gap: 1rem; justify-items: start; }
+  .visio__nojs[hidden] { display: none; }
+  .visio__form { display: grid; gap: 2rem; }
+  .visio__form[hidden] { display: none; }
+  .visio__group { border: 0; padding: 0; }
+  .visio__group legend, .visio .field label { margin-bottom: 0.75rem; font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+  .visio__days, .visio__slots { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .visio :global(.chip-btn), .visio :global(.slot-btn) {
+    min-height: 44px; padding: 0.45rem 0.9rem; border: 1px solid var(--color-border); border-radius: 0;
+    background: transparent; color: var(--color-text); cursor: pointer; font-size: 0.95rem; text-transform: capitalize;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .visio :global(.chip-btn:hover), .visio :global(.slot-btn:hover) { border-color: var(--color-border-strong); color: var(--color-primary); }
+  .visio :global(.slot-btn) { display: grid; text-align: left; line-height: 1.3; min-width: 7rem; text-transform: none; font-family: var(--font-mono); font-weight: 500; }
+  .visio :global(.slot-btn span) { font-size: 0.72rem; color: var(--color-text-muted); }
+  .visio :global(.chip-btn[aria-pressed='true']), .visio :global(.slot-btn[aria-pressed='true']) { border-color: var(--color-accent-text); color: var(--color-primary); box-shadow: inset 0 -2px 0 var(--color-accent-text); }
+  .visio__summary { padding: 1.25rem 0 0 1.25rem; border-left: 2px solid var(--color-success); display: grid; gap: 0.75rem; }
+  .visio__summary[hidden] { display: none; }
+  .visio__summary p { font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.35; color: var(--color-primary); }
+  .visio select { appearance: auto; }
+</style>

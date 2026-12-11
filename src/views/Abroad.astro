@@ -1,0 +1,234 @@
+---
+/**
+ * « Acheter depuis l'étranger » : parcours, documents fonciers, paiement, visite vidéo, FAQ.
+ * Termes fonciers vérifiés le 2026-12-09 (sources dans RECHERCHE_FONCIER.md).
+ * Règle : aucune affirmation juridique non sourcée ; délais et frais renvoyés au notaire.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import LoopVideo from '../components/LoopVideo.astro';
+import type { Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+
+const c = {
+  fr: {
+    title: "Acheter depuis l'étranger",
+    description: "Acheter une maison ou une parcelle au Bénin depuis la France, le Canada ou les États-Unis : titre foncier, ANDF, notaire, procuration, paiement échelonné et visite vidéo.",
+    h1: 'Acheter au Bénin sans être sur place',
+    lead: "Vous vivez à Paris, Bruxelles, Montréal ou Houston ? Voici exactement comment se passe un achat avec nous, ce que vous vérifiez, et à quel moment vous payez.",
+    stepsTitle: 'Le parcours, étape par étape',
+    steps: [
+      ['Premier échange et visite vidéo', 'Vous nous dites ce que vous cherchez. Un conseiller vous fait visiter le bien et le quartier en direct, sur WhatsApp ou Google Meet, à l’heure qui vous arrange.'],
+      ['Envoi du dossier foncier', 'Avant toute réservation, vous recevez la copie du titre foncier et un état descriptif récent délivré par l’ANDF. Pour un programme, vous recevez aussi le permis de construire.'],
+      ['Vérification par votre notaire', 'Vous transmettez le dossier au notaire de votre choix, au Bénin. Il contrôle le titre auprès de l’ANDF. Vous pouvez aussi demander vous-même un état descriptif en ligne.'],
+      ['Réservation', 'Contrat de réservation signé à distance, acompte versé sur le compte bancaire de la société. Si la vérification révèle un problème sur le titre, l’acompte vous est remboursé.'],
+      ['Signature chez le notaire', 'L’acte de vente est signé chez le notaire, par vous si vous êtes de passage, ou par un proche muni de votre procuration. Le notaire vous indique la forme de procuration exigée.'],
+      ['Mutation du titre à votre nom', 'Le notaire fait muter le titre foncier à votre nom auprès de l’ANDF. Vous recevez une copie du titre à votre nom.'],
+      ['Suivi de chantier et remise des clés', 'Pour un bien en construction : photos et vidéo chaque mois, échéances après chaque étape terminée, puis remise des clés à vous ou à la personne de votre choix.'],
+    ],
+    docsTitle: 'Les documents fonciers à connaître',
+    docsLead: 'Le vocabulaire foncier béninois, expliqué simplement. C’est ce qui fait la différence entre un achat sûr et une arnaque.',
+    docs: [
+      { icon: 'file-check', title: 'Le titre foncier (TF)', text: 'C’est le seul document qui confère la pleine propriété d’un terrain au Bénin. Il est inscrit au livre foncier tenu par l’ANDF. Nous ne vendons que des biens titrés.' },
+      { icon: 'landmark', title: 'L’ANDF', text: 'L’Agence nationale du domaine et du foncier délivre les titres fonciers et tient leur registre. Plusieurs démarches se font en ligne sur service-public.bj : état descriptif, situation géographique d’une parcelle, mutation de titre foncier.' },
+      { icon: 'search', title: 'L’état descriptif', text: 'Document de l’ANDF qui décrit un titre foncier à une date donnée : propriétaire inscrit, contenance et inscriptions éventuelles (hypothèque, saisie). C’est la photographie juridique du bien au moment de l’achat.' },
+      { icon: 'scale', title: 'Le notaire', text: 'La vente d’un bien titré passe par un notaire. Il vérifie le dossier, rédige l’acte de vente, vous indique les frais et droits à payer, puis engage la mutation du titre au nom de l’acheteur.' },
+      { icon: 'alert', title: 'ADC et convention de vente', text: 'Une attestation de détention coutumière (ADC) ou une convention de vente ne valent pas titre foncier : elles ne confèrent pas la pleine propriété. Méfiez-vous d’un terrain vendu sur ces seuls documents.' },
+      { icon: 'clock', title: 'Le certificat de propriété foncière (CPF)', text: 'Créé par le Code foncier de 2013, il a été remplacé par le titre foncier lors de la réforme de 2017. Si l’on vous présente un CPF, faites vérifier son statut par l’ANDF ou par votre notaire.' },
+    ],
+    payTitle: 'Payer depuis l’étranger',
+    pay: [
+      'Virement international vers le compte bancaire de la société, au Bénin, avec reçu à chaque versement.',
+      'Mobile Money (MTN MoMo, Moov Money) ou carte, par lien de paiement sécurisé, pour les frais de dossier et les petits acomptes.',
+      'Jamais d’espèces, jamais de compte personnel, jamais de transfert à un intermédiaire.',
+      'Prix affichés en FCFA et en euros : le franc CFA a une parité fixe avec l’euro (1 € = 655,957 FCFA), donc pas de mauvaise surprise de change depuis la zone euro.',
+    ],
+    visioTitle: 'Comment se passe une visite vidéo',
+    visio: [
+      'Durée : 30 à 45 minutes, en direct, sur WhatsApp ou Google Meet.',
+      'Le conseiller vous montre le bien, les finitions, les bornes du terrain, la rue et le voisinage.',
+      'Vous posez vos questions en direct. Un proche peut se joindre à l’appel.',
+      'Créneaux en soirée pour les fuseaux d’Amérique, et le samedi matin.',
+    ],
+    faqTitle: 'Questions fréquentes',
+    faq: [
+      ['Puis-je acheter sans jamais venir au Bénin ?', 'Oui. La visite se fait en vidéo, le dossier est vérifié par votre notaire et la signature peut se faire par procuration. Beaucoup de nos acheteurs ne viennent qu’à la remise des clés.'],
+      ['Comment vérifier un titre foncier moi-même ?', 'Demandez au vendeur le numéro du titre foncier, puis faites établir un état descriptif auprès de l’ANDF, en ligne sur service-public.bj ou par l’intermédiaire de votre notaire. Comparez le propriétaire inscrit avec l’identité du vendeur.'],
+      ['Combien coûtent les frais de notaire et d’enregistrement ?', 'Ils s’ajoutent au prix et dépendent du bien. Le notaire vous communique le montant exact avant la signature : nous ne l’estimons pas à sa place.'],
+      ['Combien de temps prend la mutation du titre à mon nom ?', 'Le délai dépend de l’ANDF et du dossier. Votre notaire vous l’indique et vous tient informé. Nous vous transmettons chaque nouvelle étape.'],
+      ['Que se passe-t-il si le chantier prend du retard ?', 'Le contrat fixe un calendrier et des pénalités de retard. Comme vous ne payez qu’après chaque étape terminée, vous n’êtes jamais en avance sur les travaux.'],
+      ['Pouvez-vous louer mon bien quand je ne suis pas là ?', 'Oui, sur option : recherche de locataires, encaissement des loyers et entretien, avec un compte rendu mensuel.'],
+    ],
+    sources: 'Termes vérifiés le 9 décembre 2026 : Agence nationale du domaine et du foncier (andf.bj, liste des e-services publiée en 2024) et Code foncier et domanial (loi n° 2013-01, modifiée par la loi n° 2017-15). Ces informations sont générales : elles ne remplacent pas le conseil d’un notaire.',
+    ctaTitle: 'Prêt à visiter un bien depuis chez vous ?',
+  },
+  en: {
+    title: 'Buying from abroad',
+    description: 'Buy a house or a plot in Benin from France, Canada or the USA: land title, ANDF, notary, power of attorney, staged payments and video tours.',
+    h1: 'Buying in Benin without being there',
+    lead: 'Do you live in Paris, Brussels, Montreal or Houston? Here is exactly how a purchase works with us, what you check, and when you pay.',
+    stepsTitle: 'The process, step by step',
+    steps: [
+      ['First call and video tour', 'Tell us what you are looking for. An advisor shows you the property and the area live on WhatsApp or Google Meet, at a time that suits you.'],
+      ['Land file sent to you', 'Before any reservation, you receive a copy of the land title and a recent status report (“état descriptif”) issued by ANDF, Benin’s land agency. For projects, you also get the building permit.'],
+      ['Checks by your notary', 'You send the file to the notary of your choice in Benin, who checks the title with ANDF. You can also request a status report online yourself.'],
+      ['Reservation', 'Reservation agreement signed remotely, deposit paid into the company’s bank account. If the checks reveal a problem with the title, your deposit is refunded.'],
+      ['Signing at the notary', 'The deed of sale is signed at the notary, by you if you are visiting, or by a relative holding your power of attorney. The notary tells you which form of power of attorney is required.'],
+      ['Title transferred to your name', 'The notary has the land title transferred to your name with ANDF. You receive a copy of the title in your name.'],
+      ['Site updates and handover', 'For properties under construction: monthly photos and video, instalments after each finished stage, then keys handed to you or to someone you choose.'],
+    ],
+    docsTitle: 'Land documents you should know',
+    docsLead: 'Benin’s land vocabulary, explained simply. It is what separates a safe purchase from a scam.',
+    docs: [
+      { icon: 'file-check', title: 'The land title (titre foncier, TF)', text: 'The only document that grants full ownership of land in Benin. It is recorded in the land register kept by ANDF. We only sell titled properties.' },
+      { icon: 'landmark', title: 'ANDF', text: 'Benin’s national land agency (Agence nationale du domaine et du foncier) issues land titles and keeps the register. Several services are online at service-public.bj: status report, plot location check, title transfer.' },
+      { icon: 'search', title: 'The status report (état descriptif)', text: 'An ANDF document describing a land title on a given date: registered owner, area and any entries (mortgage, seizure). It is the legal snapshot of the property at the time of purchase.' },
+      { icon: 'scale', title: 'The notary', text: 'The sale of a titled property goes through a notary, who checks the file, drafts the deed, tells you which fees and duties are due, then starts the transfer of the title to the buyer.' },
+      { icon: 'alert', title: 'ADC and sale agreements', text: 'A customary holding certificate (ADC) or a simple sale agreement (convention de vente) is not a land title and does not grant full ownership. Be wary of land sold on these documents alone.' },
+      { icon: 'clock', title: 'The land ownership certificate (CPF)', text: 'Created by the 2013 Land Code, it was replaced by the land title in the 2017 reform. If someone shows you a CPF, have its status checked by ANDF or your notary.' },
+    ],
+    payTitle: 'Paying from abroad',
+    pay: [
+      'International bank transfer to the company’s bank account in Benin, with a receipt for every payment.',
+      'Mobile Money (MTN MoMo, Moov Money) or card, through a secure payment link, for file fees and small deposits.',
+      'Never cash, never a personal account, never a transfer to a middleman.',
+      'Prices shown in CFA francs and euros: the CFA franc is pegged to the euro (€1 = 655.957 CFA francs), so no exchange-rate surprises from the eurozone.',
+    ],
+    visioTitle: 'How a video tour works',
+    visio: [
+      'Length: 30 to 45 minutes, live, on WhatsApp or Google Meet.',
+      'The advisor shows you the property, the finishes, the boundary markers, the street and the neighbourhood.',
+      'Ask your questions live. A relative can join the call.',
+      'Evening slots for American time zones, and Saturday mornings.',
+    ],
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      ['Can I buy without ever coming to Benin?', 'Yes. The tour is done by video, the file is checked by your notary and the deed can be signed by power of attorney. Many of our buyers only come for the handover.'],
+      ['How can I check a land title myself?', 'Ask the seller for the land title number, then request a status report from ANDF, online at service-public.bj or through your notary. Compare the registered owner with the seller’s identity.'],
+      ['How much are notary fees and registration duties?', 'They come on top of the price and depend on the property. The notary gives you the exact amount before signing: we do not estimate it on their behalf.'],
+      ['How long does the title transfer take?', 'It depends on ANDF and on the file. Your notary will tell you and keep you informed. We pass on every update.'],
+      ['What if construction runs late?', 'The contract sets a schedule and late-delivery penalties. Since you only pay after each stage is finished, you are never ahead of the work.'],
+      ['Can you rent out my property while I am away?', 'Yes, as an option: finding tenants, collecting rent and maintenance, with a monthly report.'],
+    ],
+    sources: 'Terms checked on 9 December 2026: Benin’s national land agency (andf.bj, list of e-services published in 2024) and the Land and State Property Code (Law No. 2013-01, amended by Law No. 2017-15). This is general information and does not replace advice from a notary.',
+    ctaTitle: 'Ready to tour a property from home?',
+  },
+}[lang];
+---
+<BaseLayout lang={lang} title={c.title} description={c.description} alternates={routes.abroad}>
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">{fr ? 'Diaspora' : 'Diaspora'}</p>
+      <h1>{c.h1}</h1>
+      <p>{c.lead}</p>
+      <p><a class="btn" href={`${routes.contact[lang]}#visio`}>{t('cta.visio')}</a></p>
+    </div>
+  </section>
+
+  <section class="section container route-page" aria-labelledby="steps">
+    <div class="route-page__intro">
+      <p class="mark">{fr ? 'Le parcours' : 'The process'}</p>
+      <h2 id="steps">{c.stepsTitle}</h2>
+    </div>
+    <ol class="steps">
+      {c.steps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="docs">
+    <div class="container">
+      <div class="section__head">
+        <p class="mark">{fr ? 'Lexique foncier' : 'Land glossary'}</p>
+        <h2 id="docs">{c.docsTitle}</h2>
+        <p>{c.docsLead}</p>
+      </div>
+      <dl class="glossary">
+        {c.docs.map((d) => (
+          <div>
+            <dt>{d.title}</dt>
+            <dd>{d.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="visio-sec" aria-labelledby="pay">
+    <div id="visio-info">
+      <LoopVideo lang={lang} caption={fr ? 'Vidéo d’illustration : survol d’un quartier en lotissement (Pexels).' : 'Illustrative video: flying over a neighbourhood being divided into plots (Pexels).'} />
+    </div>
+    <div class="container split-2">
+      <div>
+        <p class="mark">{fr ? 'Paiement échelonné' : 'Staged payments'}</p>
+        <h2 id="pay">{c.payTitle}</h2>
+        <ul class="checklist">{c.pay.map((p) => <li><Icon name="check" />{p}</li>)}</ul>
+        <p class="split-2__more"><a class="arrow-link" href={routes.properties[lang]}>{fr ? 'Voir un échéancier type sur chaque fiche de bien' : 'See a sample schedule on each property page'}</a></p>
+      </div>
+      <div>
+        <p class="mark">{fr ? 'Visite vidéo' : 'Video tour'}</p>
+        <h2>{c.visioTitle}</h2>
+        <ul class="checklist">{c.visio.map((p) => <li><Icon name="video" />{p}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="faq">
+    <div class="container faq-wrap">
+      <div>
+        <p class="mark">FAQ</p>
+        <h2 id="faq">{c.faqTitle}</h2>
+      </div>
+      <div>
+        <div class="faq">
+          {c.faq.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+        <p class="fineprint faq__sources">{c.sources}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-title">
+    <h2 id="cta-title">{c.ctaTitle}</h2>
+    <div class="btn-row">
+      <a class="btn" href={`${routes.contact[lang]}#visio`}>{t('cta.visio')}</a>
+      <WhatsAppButton lang={lang} label />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .route-page { display: grid; gap: 2.5rem; }
+  @media (min-width: 56rem) { .route-page { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; } .route-page__intro { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; } }
+  .glossary { display: grid; column-gap: 3rem; border-top: 1px solid var(--color-border-strong); }
+  .glossary div { display: grid; gap: 0.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--color-border); }
+  .glossary dt { font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.15; color: var(--color-primary); }
+  .glossary dd { margin: 0; color: var(--color-text-muted); max-width: 52ch; }
+  @media (min-width: 56rem) { .glossary { grid-template-columns: 1fr 1fr; } }
+  .visio-sec { padding-block: var(--space-section); }
+  .split-2 { display: grid; gap: 3.5rem; padding-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .split-2 h2 { margin-bottom: 1.5rem; }
+  .split-2 .checklist :global(svg) { color: var(--color-accent-text); }
+  .split-2__more { margin-top: 1.25rem; }
+  @media (min-width: 56rem) { .split-2 { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .faq-wrap { display: grid; gap: 2rem; }
+  @media (min-width: 56rem) { .faq-wrap { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; } }
+  .faq { border-top: 1px solid var(--color-border-strong); }
+  .faq details { border-bottom: 1px solid var(--color-border); }
+  .faq summary { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; min-height: 44px; cursor: pointer; list-style: none; color: var(--color-primary); font-size: 1.0625rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; flex-shrink: 0; font-family: var(--font-mono); color: var(--color-accent-text); }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p { padding-bottom: 1.25rem; color: var(--color-text-muted); max-width: 60ch; }
+  .faq__sources { margin-top: 1.5rem; }
+</style>

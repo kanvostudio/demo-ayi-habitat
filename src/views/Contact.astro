@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import VisioScheduler from '../components/VisioScheduler.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { site, type Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const c = site.contact;
+const fr = lang === 'fr';
+---
+<BaseLayout
+  lang={lang}
+  title={fr ? 'Contact et visite vidéo' : 'Contact and video tours'}
+  description={fr
+    ? 'Planifiez une visite vidéo à votre heure, depuis Paris, Montréal ou New York, ou écrivez-nous sur WhatsApp. Ayi Habitat, Haie Vive, Cotonou.'
+    : 'Book a video tour in your own time zone, from Paris, Montreal or New York, or message us on WhatsApp. Ayi Habitat, Haie Vive, Cotonou.'}
+  alternates={routes.contact}
+>
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">Contact</p>
+      <h1>{fr ? 'Visitez un bien depuis chez vous' : 'Tour a property from home'}</h1>
+      <p>{fr
+        ? 'Choisissez un créneau : les horaires s’affichent dans votre fuseau horaire, et nous confirmons sur WhatsApp.'
+        : 'Pick a slot: times are shown in your own time zone, and we confirm on WhatsApp.'}</p>
+    </div>
+  </section>
+
+  <section class="section" id="visio" aria-labelledby="visio-title">
+    <div class="container contact-layout">
+      <div>
+        <p class="mark">{fr ? 'Visite vidéo · 30 min' : 'Video tour · 30 min'}</p>
+        <h2 id="visio-title">{t('cta.visio')}</h2>
+        <VisioScheduler lang={lang} />
+      </div>
+      <aside class="contact-info" aria-labelledby="info-title">
+        <p class="mark">{fr ? 'Bureau de Cotonou' : 'Cotonou office'}</p>
+        <h2 id="info-title">{fr ? 'Nous joindre' : 'Reach us'}</h2>
+        <dl class="contact-info__list">
+          <div><dt>WhatsApp</dt><dd><WhatsAppButton lang={lang} label /></dd></div>
+          <div><dt>{fr ? 'Téléphone' : 'Phone'}</dt><dd><a href={`tel:${c.phone}`}>{c.phoneDisplay}</a></dd></div>
+          <div><dt>E-mail</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a></dd></div>
+          <div><dt>{fr ? 'Adresse' : 'Address'}</dt><dd>{[c.address.street, c.address.district, c.address.city].filter(Boolean).join(', ')}<br /><a class="arrow-link" href={c.mapsUrl} target="_blank" rel="noopener">{t('cta.directions')}</a></dd></div>
+          <div><dt>{fr ? 'Horaires' : 'Hours'}</dt><dd>{site.openingHoursDisplay[lang].map((l) => <>{l}<br /></>)}</dd></div>
+        </dl>
+        <p class="fineprint">{fr
+          ? 'Vous êtes de passage à Cotonou ? Venez au bureau ou visitez les biens sur place, sur rendez-vous.'
+          : 'Visiting Cotonou? Come to our office or tour the properties in person, by appointment.'}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="form-title">
+    <div class="container form-wrap">
+      <div>
+        <p class="mark">{fr ? 'Message' : 'Message'}</p>
+        <h2 id="form-title">{fr ? 'Ou écrivez-nous' : 'Or send us a message'}</h2>
+        <p class="form-wrap__lead">{fr ? 'Décrivez votre projet : ville, type de bien, budget, calendrier. Réponse sous 24 h ouvrées.' : 'Describe your project: city, property type, budget, timing. We reply within one business day.'}</p>
+      </div>
+      <ContactForm lang={lang} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-layout { display: grid; gap: 4rem; }
+  .contact-layout h2 { margin-bottom: 2rem; }
+  .contact-info__list { border-top: 1px solid var(--color-border-strong); margin-bottom: 1.5rem; }
+  .contact-info__list div { display: grid; gap: 0.35rem; padding-block: 1rem; border-bottom: 1px solid var(--color-border); }
+  .contact-info__list dt { font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+  .contact-info__list dd { margin: 0; color: var(--color-primary); }
+  .form-wrap { display: grid; gap: 2.5rem; }
+  .form-wrap__lead { margin-top: 1rem; color: var(--color-text-muted); max-width: var(--measure); }
+  @media (min-width: 60rem) {
+    .contact-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 6rem; }
+    .form-wrap { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; }
+  }
+</style>

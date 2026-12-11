@@ -1,0 +1,180 @@
+---
+/** Garanties et sécurité juridique : engagements, « vérifiez-nous », signaux d'alerte. */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import type { Locale } from '../site.config';
+import { routes, useTranslations } from '../i18n/ui';
+import { photos } from '../data/photos';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+
+const c = {
+  fr: {
+    title: 'Garanties et sécurité juridique',
+    description: 'Nos engagements pour un achat immobilier sûr au Bénin : titre foncier vérifié, notaire choisi par l’acheteur, paiements tracés, acompte remboursable. Et les signaux d’une arnaque foncière.',
+    h1: 'Nos garanties, écrites noir sur blanc',
+    lead: 'Les arnaques foncières font peur, à juste titre. Voici nos engagements, ce que vous pouvez vérifier vous-même, et les signaux qui doivent vous alerter, chez nous comme ailleurs.',
+    commitTitle: 'Six engagements contractuels',
+    commits: [
+      { icon: 'file-check', title: 'Uniquement des biens titrés', text: 'Chaque bien vendu repose sur un titre foncier, individuel ou du terrain d’assiette pour un programme. Pas de vente sur ADC ou convention de vente.' },
+      { icon: 'search', title: 'Dossier avant réservation', text: 'Numéro du titre foncier, état descriptif ANDF de moins de 30 jours et contrôle de situation géographique, transmis avant tout paiement.' },
+      { icon: 'scale', title: 'Le notaire de votre choix', text: 'Vous choisissez librement votre notaire. Il vérifie le dossier de façon indépendante et rédige l’acte de vente.' },
+      { icon: 'banknote', title: 'Acompte remboursable', text: 'Si la vérification par votre notaire révèle un problème sur le titre, votre acompte de réservation vous est intégralement remboursé.' },
+      { icon: 'wallet', title: 'Paiements tracés', text: 'Tous les versements vont sur le compte bancaire de la société, avec un reçu. Jamais d’espèces, jamais de compte personnel.' },
+      { icon: 'hammer', title: 'Paiement à l’avancement', text: 'Pour les biens en construction, chaque échéance n’est appelée qu’après l’étape terminée, preuves en photo et vidéo à l’appui.' },
+    ],
+    checkTitle: 'Vérifiez-nous',
+    checkLead: 'Un promoteur sérieux vous montre ses papiers sans attendre qu’on les lui demande. Voici les nôtres.',
+    checks: [
+      ['Raison sociale', 'Ayi Habitat SARL'],
+      ['RCCM', 'RB/COT/00 B 00000 (fictif, démo)'],
+      ['IFU', '0000000000000 (fictif, démo)'],
+      ['Agrément de promoteur immobilier', 'Ministère chargé de l’urbanisme, n° 000 (fictif, démo)'],
+      ['Siège', 'Haie Vive, Cotonou : visite possible sur rendez-vous'],
+    ],
+    alertTitle: 'Les signaux d’une arnaque foncière',
+    alertLead: 'Si vous rencontrez l’un de ces signaux, chez nous ou chez un autre vendeur, ne payez rien et parlez-en à votre notaire.',
+    alerts: [
+      'Le vendeur n’est pas le propriétaire inscrit sur le titre foncier, et n’a pas de mandat écrit.',
+      'On vous présente une ADC, une convention de vente ou un simple reçu à la place d’un titre foncier.',
+      'On refuse que votre notaire vérifie le dossier, ou on vous impose un intermédiaire.',
+      'On vous demande de payer en espèces, sur un compte personnel ou par transfert à un particulier.',
+      'Le prix est très inférieur au marché et l’on vous presse de réserver « aujourd’hui ».',
+      'Impossible de voir le terrain, même en vidéo, ou la parcelle n’est pas bornée.',
+    ],
+    source: 'Le titre foncier est le seul document qui confère la pleine propriété au Bénin (Code foncier et domanial, loi n° 2013-01 modifiée par la loi n° 2017-15). Pour vérifier une parcelle, l’ANDF propose en ligne l’état descriptif et la situation géographique d’une parcelle (service-public.bj). Informations générales, qui ne remplacent pas le conseil d’un notaire.',
+    ctaTitle: 'Une question sur un dossier foncier ?',
+    ctaText: 'Envoyez-nous le numéro d’un titre ou posez votre question : nous vous répondons, même si vous n’achetez pas chez nous.',
+  },
+  en: {
+    title: 'Guarantees and legal security',
+    description: 'Our commitments for a safe property purchase in Benin: verified land title, buyer-chosen notary, traceable payments, refundable deposit. Plus the warning signs of a land scam.',
+    h1: 'Our guarantees, in black and white',
+    lead: 'Land scams are a real worry. Here are our commitments, what you can check yourself, and the warning signs to watch for, with us or anyone else.',
+    commitTitle: 'Six contractual commitments',
+    commits: [
+      { icon: 'file-check', title: 'Titled properties only', text: 'Every property we sell rests on a land title, either its own or the title of the whole site for a project. No sales on an ADC or a sale agreement alone.' },
+      { icon: 'search', title: 'Full file before reservation', text: 'Land title number, an ANDF status report less than 30 days old and a plot location check, sent before any payment.' },
+      { icon: 'scale', title: 'The notary of your choice', text: 'You choose your notary freely. They check the file independently and draft the deed of sale.' },
+      { icon: 'banknote', title: 'Refundable deposit', text: 'If your notary’s checks reveal a problem with the title, your reservation deposit is refunded in full.' },
+      { icon: 'wallet', title: 'Traceable payments', text: 'All payments go to the company’s bank account, with a receipt. Never cash, never a personal account.' },
+      { icon: 'hammer', title: 'Pay as it is built', text: 'For properties under construction, each instalment is only called once the stage is finished, with photo and video proof.' },
+    ],
+    checkTitle: 'Check us out',
+    checkLead: 'A serious developer shows its papers before you ask. Here are ours.',
+    checks: [
+      ['Company name', 'Ayi Habitat SARL'],
+      ['Trade register (RCCM)', 'RB/COT/00 B 00000 (fictional, demo)'],
+      ['Tax ID (IFU)', '0000000000000 (fictional, demo)'],
+      ['Property developer licence', 'Ministry in charge of urban planning, No. 000 (fictional, demo)'],
+      ['Head office', 'Haie Vive, Cotonou: visits by appointment'],
+    ],
+    alertTitle: 'Warning signs of a land scam',
+    alertLead: 'If you see any of these signs, with us or another seller, pay nothing and talk to your notary.',
+    alerts: [
+      'The seller is not the registered owner on the land title and has no written mandate.',
+      'You are shown an ADC, a sale agreement or a simple receipt instead of a land title.',
+      'Your notary is not allowed to check the file, or a middleman is imposed on you.',
+      'You are asked to pay in cash, into a personal account or by transfer to an individual.',
+      'The price is far below market and you are pushed to reserve “today”.',
+      'You cannot see the land, not even by video, or the plot has no boundary markers.',
+    ],
+    source: 'The land title is the only document granting full ownership in Benin (Land and State Property Code, Law No. 2013-01 amended by Law No. 2017-15). To check a plot, ANDF offers an online status report and plot location check (service-public.bj). General information that does not replace advice from a notary.',
+    ctaTitle: 'A question about a land file?',
+    ctaText: 'Send us a title number or ask your question: we will answer, even if you do not buy from us.',
+  },
+}[lang];
+---
+<BaseLayout lang={lang} title={c.title} description={c.description} alternates={routes.guarantees}>
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">{fr ? 'Sécurité juridique' : 'Legal security'}</p>
+      <h1>{c.h1}</h1>
+      <p>{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="commits">
+    <div class="container">
+      <div class="section__head">
+        <p class="mark">{fr ? 'Nos engagements' : 'Our commitments'}</p>
+        <h2 id="commits">{c.commitTitle}</h2>
+      </div>
+      <ol class="commits">
+        {c.commits.map((x, i) => (
+          <li>
+            <span class="commits__n ref" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{x.title}</h3>
+            <p>{x.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="verify-sec" aria-labelledby="check">
+    <Image class="verify__img" src={photos.signature.src} alt={photos.signature.alt[lang]} widths={[640, 960, 1280]} sizes="100vw" width={1280} height={720} fit="cover" format="webp" quality={44} />
+    <div class="container verify">
+      <div>
+        <p class="mark">{fr ? 'Transparence' : 'Transparency'}</p>
+        <h2 id="check">{c.checkTitle}</h2>
+        <p class="verify__lead">{c.checkLead}</p>
+      </div>
+      <dl class="verify__list">
+        {c.checks.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="alerts">
+    <div class="container alerts">
+      <div class="alerts__intro">
+        <p class="mark">{fr ? 'Vigilance' : 'Warning signs'}</p>
+        <h2 id="alerts">{c.alertTitle}</h2>
+        <p>{c.alertLead}</p>
+      </div>
+      <div>
+        <ul class="checklist checklist--x">{c.alerts.map((a) => <li><Icon name="x-circle" />{a}</li>)}</ul>
+        <p class="fineprint alert-source">{c.source}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-title">
+    <h2 id="cta-title">{c.ctaTitle}</h2>
+    <div class="stack">
+      <p>{c.ctaText}</p>
+      <a class="btn" href={routes.contact[lang]}>{t('cta.contact')}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .commits { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--color-border-strong); }
+  .commits li { display: grid; grid-template-columns: 3rem 1fr; column-gap: 0.75rem; row-gap: 0.4rem; padding-block: 1.75rem; border-bottom: 1px solid var(--color-border); }
+  .commits__n { grid-row: span 2; padding-top: 0.35rem; color: var(--color-accent-text); }
+  .commits h3 { font-size: 1.5rem; }
+  .commits p { color: var(--color-text-muted); max-width: 56ch; }
+  @media (min-width: 56rem) { .commits { grid-template-columns: 1fr 1fr; column-gap: 5rem; } }
+  .verify-sec { padding-bottom: var(--space-section); }
+  .verify-sec :global(.verify__img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (min-width: 56rem) { .verify-sec :global(.verify__img) { aspect-ratio: 21 / 9; } }
+  .verify { display: grid; gap: 2.5rem; padding-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .verify__lead { margin-top: 1.25rem; color: var(--color-text-muted); max-width: var(--measure); }
+  @media (min-width: 56rem) { .verify { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; } }
+  .verify__list { border-top: 1px solid var(--color-border-strong); }
+  .verify__list div { display: grid; gap: 0.2rem; padding-block: 1rem; border-bottom: 1px solid var(--color-border); }
+  .verify__list dt { font-size: var(--fs-small); color: var(--color-text-muted); }
+  .verify__list dd { font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; color: var(--color-primary); }
+  @media (min-width: 40rem) { .verify__list div { grid-template-columns: 14rem 1fr; gap: 1.5rem; } }
+  .alerts { display: grid; gap: 2.5rem; }
+  .alerts__intro { padding-left: 1.25rem; border-left: 2px solid var(--color-error); }
+  .alerts__intro h2 { margin-bottom: 1rem; }
+  .alerts__intro p:not(.mark) { color: var(--color-text-muted); }
+  @media (min-width: 56rem) { .alerts { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 5rem; } }
+  .alert-source { margin-top: 1.5rem; }
+</style>

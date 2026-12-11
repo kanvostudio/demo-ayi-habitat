@@ -1,0 +1,14 @@
+---
+/**
+ * Signature Ayi Habitat : quatre bornes de géomètre (B1 à B4) reliées par une
+ * limite en pointillés, posées sur une photo ou un cadre.
+ * Le parent doit être en position: relative. Purement décoratif (aria-hidden).
+ *
+ * tone="light" : limite claire, pour une photo ; tone="ink" : limite latérite, pour un fond clair.
+ */
+interface Props { tone?: 'light' | 'ink'; inset?: string; labels?: boolean; class?: string }
+const { tone = 'light', inset = '14px', labels = true, class: cls = '' } = Astro.props;
+---
+<span class:list={['bornes', `bornes--${tone}`, cls]} style={`--bornes-inset:${inset}`} aria-hidden="true">
+  {[1, 2, 3, 4].map((n) => <span class={`borne borne--${n}`}>{labels && <b>B{n}</b>}</span>)}
+</span>

@@ -1,0 +1,67 @@
+---
+/**
+ * Pied de page « L'immersion » : grand nom en Newsreader, colonnes séparées par des filets
+ * fins, WhatsApp en icône ronde à côté du numéro. Mention démo Kanvo Studio.
+ */
+import { site, type Locale } from '../site.config';
+import { nav, routes, useTranslations } from '../i18n/ui';
+import LogoMark from './LogoMark.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props { lang: Locale; alternates?: Partial<Record<Locale, string>> }
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+const c = site.contact;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <p class="site-footer__name"><LogoMark size={34} /> {site.name}</p>
+      <p class="site-footer__tag">{site.tagline[lang]}</p>
+    </div>
+
+    <div class="site-footer__cols">
+      <div>
+        <h2 class="site-footer__title">{fr ? 'Écrire ou appeler' : 'Write or call'}</h2>
+        <p class="site-footer__wa"><WhatsAppButton lang={lang} /> <a href={`tel:${c.phone}`}>{c.phoneDisplay}</a></p>
+        <p><a href={`mailto:${c.email}`}>{c.email}</a></p>
+      </div>
+      <div>
+        <h2 class="site-footer__title">{fr ? 'Bureau' : 'Office'}</h2>
+        <p><a href={c.mapsUrl} target="_blank" rel="noopener">{[c.address.street, c.address.district, c.address.city].filter(Boolean).join(', ')}</a></p>
+        {site.openingHoursDisplay[lang].map((line) => <p class="site-footer__muted">{line}</p>)}
+      </div>
+      <nav aria-label={t('footer.explore')}>
+        <h2 class="site-footer__title">{t('footer.explore')}</h2>
+        <ul>{nav.map((item) => <li><a href={item.href[lang]}>{t(item.key)}</a></li>)}</ul>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {site.legalName}. {t('footer.rights')} · <a href={routes.privacy[lang]}>{t('footer.privacy')}</a></p>
+      <p>{t('footer.credit')} <a href={site.credit.url} target="_blank" rel="noopener">{site.credit.name}</a> · {t('footer.fictional')}</p>
+      <LanguageSwitcher lang={lang} alternates={alternates} />
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--color-border); color: var(--color-text); }
+  .site-footer__inner { max-width: var(--container); margin-inline: auto; padding: clamp(3.5rem, 2.5rem + 4vw, 6rem) var(--gutter) 1.5rem; }
+  .site-footer a { color: inherit; text-decoration-color: var(--color-border-strong); }
+  .site-footer a:hover { color: var(--color-primary); text-decoration-color: var(--color-accent-text); }
+  .site-footer__name { display: flex; align-items: center; gap: 0.8rem; font-family: var(--font-heading); font-size: clamp(2.5rem, 1.8rem + 3.5vw, 5rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-primary); }
+  .site-footer__tag { margin-top: 1rem; color: var(--color-text-muted); max-width: 34ch; }
+  .site-footer__cols { display: grid; gap: 2rem; margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .site-footer__cols > * { padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .site-footer__cols p + p { margin-top: 0.35rem; }
+  .site-footer__title { margin-bottom: 0.9rem; font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+  .site-footer__wa { display: flex; align-items: center; gap: 0.9rem; }
+  .site-footer__muted { color: var(--color-text-muted); }
+  .site-footer ul { list-style: none; padding: 0; display: grid; gap: 0.35rem; }
+  .site-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-top: clamp(3rem, 2rem + 3vw, 5rem); padding-top: 1.25rem; border-top: 1px solid var(--color-border); font-size: 0.85rem; color: var(--color-text-muted); }
+  @media (min-width: 48rem) { .site-footer__cols { grid-template-columns: repeat(3, 1fr); gap: 3rem; } }
+</style>

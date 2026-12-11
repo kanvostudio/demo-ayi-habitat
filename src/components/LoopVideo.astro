@@ -1,0 +1,69 @@
+---
+/**
+ * Boucle vidéo muette (section « visite vidéo »), règles du CLAUDE.md :
+ * 10,6 s, sans son, 540p, MP4 1,1 Mo + WebM 0,8 Mo, image d'affiche WebP.
+ * - rien n'est téléchargé avant que le bloc soit visible (preload="none") ;
+ * - lecture automatique seulement sur grand écran, sans Save-Data ni
+ *   prefers-reduced-motion ; sinon l'affiche reste, avec un bouton Lire ;
+ * - bouton Pause / Lire toujours disponible (WCAG 2.2.2).
+ */
+import { getImage } from 'astro:assets';
+import type { Locale } from '../site.config';
+import { photos } from '../data/photos';
+
+interface Props { lang: Locale; caption: string }
+const { lang, caption } = Astro.props;
+const fr = lang === 'fr';
+const poster = await getImage({ src: photos.visio.src, width: 960, height: 540, fit: 'cover', format: 'webp', quality: 60 });
+---
+<figure class="loop" data-loop>
+  <div class="loop__frame">
+    <video class="loop__video" muted playsinline loop preload="none" poster={poster.src} width="960" height="540" aria-label={photos.visio.alt[lang]}>
+      <source src="/videos/visite-quartier.webm" type="video/webm" />
+      <source src="/videos/visite-quartier.mp4" type="video/mp4" />
+    </video>
+    <button class="loop__toggle" type="button" data-play={fr ? 'Lire la vidéo' : 'Play video'} data-pause={fr ? 'Mettre en pause' : 'Pause video'}>
+      <span class="loop__icon" aria-hidden="true"></span><span class="loop__label">{fr ? 'Lire la vidéo' : 'Play video'}</span>
+    </button>
+  </div>
+  <figcaption class="ref container">{caption}</figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-loop]')) {
+    const video = root.querySelector('video')!;
+    const btn = root.querySelector<HTMLButtonElement>('.loop__toggle')!;
+    const label = btn.querySelector('.loop__label')!;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const auto = !conn?.saveData
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      && matchMedia('(min-width: 48rem)').matches;
+    const sync = () => {
+      const playing = !video.paused;
+      root.classList.toggle('is-playing', playing);
+      label.textContent = playing ? btn.dataset.pause! : btn.dataset.play!;
+    };
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    btn.addEventListener('click', () => { if (video.paused) { video.play().catch(() => {}); } else { video.pause(); } });
+    if (auto && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) { video.play().catch(() => {}); } else if (!video.paused) { video.pause(); }
+        }
+      }, { threshold: 0.4 }).observe(video);
+    }
+  }
+</script>
+
+<style>
+  /* Boucle bord à bord : pas de cadre, bouton rond discret en bas à droite */
+  .loop { display: grid; gap: 0.75rem; }
+  .loop__frame { position: relative; aspect-ratio: 16 / 9; background: var(--color-surface); }
+  @media (min-width: 56rem) { .loop__frame { aspect-ratio: 21 / 9; } }
+  .loop__video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .loop__toggle { position: absolute; right: var(--gutter); bottom: 1rem; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 1rem 0 0.9rem; border: 1px solid rgb(244 241 235 / 0.6); border-radius: 999px; background: rgb(21 16 13 / 0.5); color: var(--color-primary); font: 500 var(--fs-mono)/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .loop__toggle:hover { border-color: var(--color-accent-text); }
+  .loop__icon { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid currentColor; }
+  .is-playing .loop__icon { width: 8px; height: 10px; border: 0; background: linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px, currentColor 6px); }
+</style>

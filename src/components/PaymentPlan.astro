@@ -1,0 +1,32 @@
+---
+/** Échéancier de paiement d'un bien, montants en FCFA et en euros. */
+import type { Locale } from '../site.config';
+import { paymentPlans, type Property } from '../data/biens';
+import { formatEur, formatFcfa } from '../lib/money';
+
+interface Props { property: Property; lang: Locale }
+const { property: p, lang } = Astro.props;
+const plan = paymentPlans[p.payment];
+---
+<ol class="payplan">
+  {plan.map((s) => {
+    const amount = Math.round((p.price * s.pct) / 100);
+    return (
+      <li>
+        <span class="payplan__pct">{s.pct} %</span>
+        <span class="payplan__label">{s.label[lang]}</span>
+        <span class="payplan__amount">{formatFcfa(amount, lang)}<small>{formatEur(amount, lang)}</small></span>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .payplan { list-style: none; padding: 0; border-top: 1px solid var(--color-border-strong); }
+  .payplan li { display: grid; grid-template-columns: 4rem 1fr; gap: 0.25rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--color-border); }
+  .payplan__pct { grid-row: span 2; font-family: var(--font-heading); font-weight: 500; font-size: 1.6rem; line-height: 1.1; color: var(--color-accent-text); }
+  .payplan__label { color: var(--color-text); }
+  .payplan__amount { font-variant-numeric: tabular-nums; color: var(--color-primary); }
+  .payplan__amount small { margin-left: 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-text-muted); }
+  @media (min-width: 40rem) { .payplan li { grid-template-columns: 4rem 1fr auto; align-items: baseline; } .payplan__pct { grid-row: auto; } }
+</style>

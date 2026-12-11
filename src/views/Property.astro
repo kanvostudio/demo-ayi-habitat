@@ -1,0 +1,191 @@
+---
+/** Fiche d'un bien : galerie, prix FCFA/EUR, plan, situation, dossier foncier, échéancier. */
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Gallery from '../components/Gallery.astro';
+import FloorPlan from '../components/FloorPlan.astro';
+import LocatorMap from '../components/LocatorMap.astro';
+import DocStatus from '../components/DocStatus.astro';
+import PaymentPlan from '../components/PaymentPlan.astro';
+import PropertyCard from '../components/islands/PropertyCard';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { site, type Locale } from '../site.config';
+import { propertyAlternates, propertyPath, routes, useTranslations, whatsappLink } from '../i18n/ui';
+import { photos } from '../data/photos';
+import { properties, propertyRef, statusLabels, typeLabels, type Property } from '../data/biens';
+import { formatEur, formatFcfa } from '../lib/money';
+import { toCards } from '../lib/cards';
+
+interface Props { lang: Locale; property: Property }
+const { lang, property: p } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+const name = p.name[lang];
+const statusCls = p.status === 'disponible' ? 'badge--ok' : p.status === 'construction' ? 'badge--pending' : 'badge--neutral';
+
+const similar = await toCards(
+  properties
+    .filter((x) => x.slug !== p.slug && x.status !== 'reserve')
+    .sort((a, b) => Number(b.city === p.city || b.type === p.type) - Number(a.city === p.city || a.type === p.type))
+    .slice(0, 5),
+  lang,
+);
+
+const waFile = whatsappLink(lang, fr
+  ? `Bonjour Ayi Habitat, pouvez-vous m'envoyer le dossier foncier du bien « ${name} » (copie du titre foncier et état descriptif) ?`
+  : `Hello Ayi Habitat, could you send me the land file for “${name}” (copy of the land title and status report)?`);
+
+const facts = [
+  { icon: 'home', label: fr ? 'Type' : 'Type', value: typeLabels[p.type][lang] },
+  p.surface && { icon: 'area', label: fr ? 'Surface habitable' : 'Living space', value: `${p.surface} m²` },
+  p.land && { icon: 'plot', label: fr ? 'Terrain' : 'Land', value: `${p.land} m²` },
+  p.bedrooms && { icon: 'bed', label: fr ? 'Chambres' : 'Bedrooms', value: String(p.bedrooms) },
+  p.bathrooms && { icon: 'bath', label: fr ? 'Salles d’eau' : 'Bathrooms', value: String(p.bathrooms) },
+  { icon: 'map-pin', label: fr ? 'Quartier' : 'Area', value: `${p.district}, ${p.city}` },
+].filter(Boolean) as { icon: string; label: string; value: string }[];
+
+// Image de partage (WhatsApp, Facebook) : la photo principale du bien, en 1200 × 630.
+const og = await getImage({ src: photos[p.image].src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 70 });
+const listingSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name,
+  description: p.summary[lang],
+  url: new URL(propertyPath(lang, p.slug), site.url).href,
+  image: new URL(og.src, site.url).href,
+  offers: { '@type': 'Offer', price: p.price, priceCurrency: 'XOF', availability: p.status === 'reserve' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', seller: { '@id': `${site.url}/#organisation` } },
+  contentLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'BJ' } },
+};
+---
+<BaseLayout
+  lang={lang}
+  title={`${name} · ${p.city}`}
+  description={`${p.summary[lang]} ${formatFcfa(p.price, lang)} (${formatEur(p.price, lang)}).`}
+  alternates={propertyAlternates(p.slug)}
+  image={og.src}
+  whatsappMessage={fr ? `Bonjour Ayi Habitat, j'ai une question sur le bien « ${name} ».` : `Hello Ayi Habitat, I have a question about “${name}”.`}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(listingSchema)} />
+
+  <Gallery items={p.gallery} lang={lang} label={fr ? `Photos : ${name}` : `Photos: ${name}`} />
+
+  <div class="container prop-page">
+    <p class="ref prop-photonote">{fr ? 'Photos d’illustration (site de démonstration).' : 'Illustrative photos (demo website).'}</p>
+
+    <header class="prop-head">
+      <div class="prop-head__main">
+        <nav class="crumbs" aria-label={fr ? 'Fil d’Ariane' : 'Breadcrumb'}>
+          <a href={routes.properties[lang]}>← {t('nav.properties')}</a>
+        </nav>
+        <p class="mark">{fr ? 'Dossier' : 'File'} {propertyRef(p.slug)} · {p.district}, {p.city}</p>
+        <h1>{name}</h1>
+        <p class="prop-head__badges">
+          <span class="badge badge--dark">{typeLabels[p.type][lang]}</span>
+          <span class={`badge ${statusCls}`}>{statusLabels[p.status][lang]}</span>
+          {p.docs.some((d) => (d.key === 'tf' || d.key === 'tfMere') && d.status === 'ok') && <span class="badge badge--ok"><Icon name="shield-check" /> {fr ? 'Titre foncier vérifié' : 'Land title verified'}</span>}
+        </p>
+        {p.delivery && <p class="prop-head__delivery">{p.delivery[lang]}</p>}
+      </div>
+      <div class="prop-head__side">
+        <p class="price prop-head__price">{formatFcfa(p.price, lang)}<small>{formatEur(p.price, lang)} · {fr ? 'parité fixe' : 'fixed peg'}</small></p>
+        {p.status === 'reserve' ? (
+          <p class="fineprint">{fr ? 'Ce bien est réservé. Demandez-nous des biens similaires.' : 'This property is reserved. Ask us for similar ones.'}</p>
+        ) : (
+          <a class="btn" href={`${routes.contact[lang]}?bien=${p.slug}#visio`}>{t('cta.visio')}</a>
+        )}
+        <WhatsAppButton lang={lang} label message={fr ? `Bonjour Ayi Habitat, je souhaite une visite vidéo du bien « ${name} » (${p.district}, ${p.city}).` : `Hello Ayi Habitat, I would like a video tour of “${name}” (${p.district}, ${p.city}).`} />
+      </div>
+    </header>
+
+    <div class="prop-layout">
+      <div class="prop-main">
+        <section class="prop-block" aria-labelledby="desc">
+          <h2 id="desc">{fr ? 'Le bien' : 'The property'}</h2>
+          <div class="prose">{p.description[lang].map((para) => <p>{para}</p>)}</div>
+          <ul class="checklist prop-features">{p.features[lang].map((f) => <li><Icon name="check" />{f}</li>)}</ul>
+        </section>
+
+        <section class="prop-block" aria-labelledby="docs">
+          <h2 id="docs">{fr ? 'Le dossier foncier' : 'The land file'}</h2>
+          <p class="prop-block__lead">{fr
+            ? 'Ce qui a été vérifié, ce qui est en cours et ce qui se fait chez le notaire. Le dossier complet vous est envoyé sur simple demande.'
+            : 'What has been checked, what is in progress and what happens at the notary. The full file is sent to you on request.'}</p>
+          <DocStatus property={p} lang={lang} />
+          <p class="notice notice--info prop-warning"><Icon name="alert" /> {fr
+            ? 'Conseil valable partout : ne versez aucune somme avant d’avoir fait vérifier le titre foncier par votre notaire.'
+            : 'Advice that applies everywhere: do not pay anything before your notary has checked the land title.'}</p>
+          <a class="btn" href={waFile} target="_blank" rel="noopener">{fr ? 'Recevoir le dossier foncier sur WhatsApp' : 'Get the land file on WhatsApp'}</a>
+        </section>
+
+        <section class="prop-block" aria-labelledby="plan">
+          <h2 id="plan">{p.type === 'parcelle' ? (fr ? 'Plan de la parcelle' : 'Plot plan') : (fr ? 'Plan' : 'Floor plan')}</h2>
+          <FloorPlan property={p} lang={lang} />
+        </section>
+
+        <section class="prop-block" aria-labelledby="where">
+          <h2 id="where">{fr ? 'Localisation' : 'Location'}</h2>
+          <LocatorMap property={p} lang={lang} />
+        </section>
+
+        <section class="prop-block" aria-labelledby="pay">
+          <h2 id="pay">{fr ? 'Paiement échelonné' : 'Staged payments'}</h2>
+          <p class="prop-block__lead">{fr
+            ? 'Exemple d’échéancier. Chaque versement se fait sur le compte bancaire de la société (virement international accepté) et donne lieu à un reçu.'
+            : 'Sample schedule. Each payment goes to the company’s bank account (international transfers accepted) and comes with a receipt.'}</p>
+          <PaymentPlan property={p} lang={lang} />
+        </section>
+      </div>
+
+      <aside class="prop-aside" aria-label={fr ? 'Caractéristiques' : 'Key facts'}>
+        <p class="mark">{fr ? 'Fiche' : 'Facts'}</p>
+        <dl class="prop-facts">
+          {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl>
+        <p class="fineprint">{fr ? 'Réponse en moins de 24 h, y compris le soir pour les fuseaux d’Amérique.' : 'Reply within 24 hours, including evenings for American time zones.'}</p>
+      </aside>
+    </div>
+  </div>
+
+  <section class="similar" aria-labelledby="similar">
+    <div class="container">
+      <p class="mark">{fr ? 'À voir aussi' : 'See also'}</p>
+      <h2 id="similar">{fr ? 'Biens similaires' : 'Similar properties'}</h2>
+    </div>
+    <ul class="rail" data-rail tabindex="0" aria-label={fr ? 'Biens similaires' : 'Similar properties'}>{similar.map((c) => <li><PropertyCard card={c} lang={lang} /></li>)}</ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .prop-photonote { padding-top: 0.75rem; }
+  .prop-page { padding-bottom: var(--space-section); }
+  .crumbs { margin-bottom: 1.5rem; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); text-decoration: none; font-family: var(--font-mono); font-size: var(--fs-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .crumbs a:hover { color: var(--color-primary); }
+  .prop-head { display: grid; gap: 2rem; padding-block: clamp(2rem, 1.5rem + 3vw, 4.5rem); border-bottom: 1px solid var(--color-border); }
+  .prop-head h1 { max-width: 18ch; font-size: clamp(2.25rem, 1.6rem + 3vw, 4.25rem); line-height: 1.02; letter-spacing: -0.03em; }
+  .prop-head__badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.25rem; }
+  .prop-head__delivery { margin-top: 0.5rem; color: var(--color-text-muted); }
+  .prop-head__side { display: grid; gap: 1rem; align-content: end; justify-items: start; }
+  .prop-head__price { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem); line-height: 1.15; white-space: nowrap; }
+  .prop-layout { display: grid; gap: 3rem; padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .prop-main { min-width: 0; }
+  .prop-block { display: grid; gap: 1.25rem; }
+  .prop-block + .prop-block { margin-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+  .prop-block__lead { color: var(--color-text-muted); max-width: 60ch; }
+  .prop-block .btn { justify-self: start; }
+  @media (min-width: 40rem) { .prop-features { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; } }
+  .prop-warning { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .prop-warning :global(svg) { flex-shrink: 0; margin-top: 0.2em; color: var(--color-warning); }
+  .prop-facts { border-top: 1px solid var(--color-border-strong); margin-bottom: 1rem; }
+  .prop-facts div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--color-border); font-size: 0.95rem; }
+  .prop-facts dt { color: var(--color-text-muted); }
+  .prop-facts dd { font-family: var(--font-mono); font-size: var(--fs-mono); font-weight: 500; text-align: right; color: var(--color-primary); }
+  .similar { padding-bottom: var(--space-section); border-top: 1px solid var(--color-border); padding-top: var(--space-section); }
+  .similar h2 { margin-bottom: 2rem; }
+  @media (min-width: 64rem) {
+    .prop-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 4rem; }
+    .prop-layout { grid-template-columns: minmax(0, 1fr) 20rem; gap: 5rem; align-items: start; }
+    .prop-aside { position: sticky; top: calc(var(--header-h) + 2rem); }
+  }
+</style>
