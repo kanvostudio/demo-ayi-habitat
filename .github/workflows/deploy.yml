@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Adapter au sous-chemin GitHub Pages et vérifier les liens
-        run: node scripts/deploy-gh-pages.mjs dist "/demo-ayi-habitat" "https://demo-immo.kanvostudio.com" "https://topelus.github.io/demo-ayi-habitat"
+        run: node scripts/deploy-gh-pages.mjs dist "/demo-ayi-habitat" "https://demo-immo.kanvostudio.com" "https://kanvostudio.github.io/demo-ayi-habitat"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
